@@ -49,6 +49,10 @@ export const updateProject = async (id, data, userId) => {
         throw new Error("Project not found or access denied.");
     }
 
+    if (project.members?.[0]?.role !== "OWNER") {
+        throw new Error("Only the project owner can update the project.");
+    }
+
     const { name, description } = data;
 
     if (!name || !name.trim()) {
@@ -93,6 +97,10 @@ export const deleteProject = async (id, userId) => {
 
     if (!project) {
         throw new Error("Project not found or access denied.");
+    }
+
+    if (project.members?.[0]?.role !== "OWNER") {
+        throw new Error("Only the project owner can delete the project.");
     }
 
     return await projectRepository.deleteProject(id);

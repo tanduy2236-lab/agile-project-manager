@@ -1,15 +1,47 @@
-import prisma from "../config/prisma.js";
 import {getAttachmentsByTaskId,getAttachmentById,createAttachment,deleteAttachment,} from "../repositories/attachment.repository.js";
 import { createUserNotification } from "./notification.service.js";
-export const getTaskAttachments = async (taskId) => {
+import * as projectMemberService from "./projectMember.service.js";
+
+const PROJECT_ROLES = ["OWNER", "ADMIN", "MEMBER"];
+
+export const getTaskAttachments = async (taskId, userId) => {
+    await projectMemberService.requireTaskRole(
+        taskId,
+        userId,
+        PROJECT_ROLES
+    );
+
     return getAttachmentsByTaskId(taskId);
 };
 
-export const getTaskAttachmentById = async (id) => {
-    return getAttachmentById(id);
+export const getTaskAttachmentById = async (id, userId) => {
+    const attachment = await getAttachmentById(id);
+
+    if (!attachment) {
+        return null;
+    }
+
+    if (!attachment.task) {
+        return null;
+    }
+
+    await projectMemberService.requireRole(
+        attachment.task.projectId,
+        userId,
+        PROJECT_ROLES
+    );
+
+    return attachment;
 };
 
 export const uploadTaskAttachment = async ({taskId,userId,file,}) => {
+    const { task: authorizedTask } =
+        await projectMemberService.requireTaskRole(
+            taskId,
+            userId,
+            PROJECT_ROLES
+        );
+
     const attachment = await createAttachment({
         taskId,
         userId,
@@ -19,28 +51,18 @@ export const uploadTaskAttachment = async ({taskId,userId,file,}) => {
         fileSize: file.size,
     });
 
-    const task = await prisma.task.findUnique({
-        where: {
-            id: Number(taskId),
-        },
-        select: {
-            id: true,
-            title: true,
-            assigneeId: true,
-        },
-    });
     if (
-        task?.assigneeId &&
-        Number(task.assigneeId) !== Number(userId)
+        authorizedTask.assigneeId &&
+        Number(authorizedTask.assigneeId) !== Number(userId)
     ) {
         await createUserNotification(
-            task.assigneeId,
+            authorizedTask.assigneeId,
             {
-                vi: `Đã có file "${file.originalname}" được thêm vào task "${task.title}"`,
-                en: `The file "${file.originalname}" was added to the task "${task.title}"`,
+                vi: `Đã có file "${file.originalname}" được thêm vào task "${authorizedTask.title}"`,
+                en: `The file "${file.originalname}" was added to the task "${authorizedTask.title}"`,
             },
             "ATTACHMENT",
-            task.id
+            authorizedTask.id
         );
     }
 
@@ -48,5 +70,17 @@ export const uploadTaskAttachment = async ({taskId,userId,file,}) => {
 };
 
 export const removeTaskAttachment = async (id, userId) => {
+    const attachment = await getAttachmentById(id);
+
+    if (!attachment) {
+        return { count: 0 };
+    }
+
+    await projectMemberService.requireRole(
+        attachment.task.projectId,
+        userId,
+        PROJECT_ROLES
+    );
+
     return deleteAttachment(id, userId);
 };

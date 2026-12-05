@@ -18,14 +18,17 @@ export const getAttachments = async (req, res) => {
     try {
         const taskId = Number(req.params.taskId);
 
-        const attachments = await getTaskAttachments(taskId);
+        const attachments = await getTaskAttachments(
+            taskId,
+            req.user.userId
+        );
 
         res.json(attachments);
     } catch (error) {
         console.error(error);
 
-        res.status(500).json({
-            message: "Failed to load attachments",
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to load attachments",
         });
     }
 };
@@ -71,8 +74,8 @@ export const uploadAttachment = async (req, res) => {
         console.error("Code:", error.code);
         console.error("Meta:", error.meta);
 
-        res.status(500).json({
-            message: "Failed to upload attachment",
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to upload attachment",
             error: error.message,
             code: error.code,
         });
@@ -84,7 +87,7 @@ export const deleteAttachment = async (req, res) => {
         const id = Number(req.params.id);
         const userId = Number(req.user.userId);
 
-        const attachment = await getTaskAttachmentById(id);
+        const attachment = await getTaskAttachmentById(id, userId);
 
         if (!attachment) {
             return res.status(404).json({
@@ -113,8 +116,8 @@ export const deleteAttachment = async (req, res) => {
     } catch (error) {
         console.error(error);
 
-        res.status(500).json({
-            message: "Failed to delete attachment",
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to delete attachment",
         });
     }
 };
@@ -123,7 +126,7 @@ export const downloadAttachment = async (req, res) => {
         const id = Number(req.params.id);
         const userId = req.user.userId;
 
-        const attachment = await getTaskAttachmentById(id);
+        const attachment = await getTaskAttachmentById(id, userId);
 
         if (!attachment) {
             return res.status(404).json({
@@ -155,8 +158,8 @@ export const downloadAttachment = async (req, res) => {
     } catch (error) {
         console.error("Download attachment error:", error);
 
-        res.status(500).json({
-            message: "Failed to download attachment",
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to download attachment",
         });
     }
 };

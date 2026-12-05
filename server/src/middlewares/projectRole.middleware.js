@@ -1,4 +1,5 @@
 import * as projectMemberRepository from "../repositories/projectMember.repository.js";
+import * as projectMemberService from "../services/projectMember.service.js";
 
 export const requireProjectRole = (...allowedRoles) => {
     return async (req, res, next) => {
@@ -37,7 +38,6 @@ export const requireProjectRole = (...allowedRoles) => {
             req.projectRole = member.role;
 
             next();
-
         } catch (error) {
             console.error(
                 "Project role middleware error:",
@@ -46,6 +46,24 @@ export const requireProjectRole = (...allowedRoles) => {
 
             return res.status(500).json({
                 error: "Failed to check project permissions.",
+            });
+        }
+    };
+};
+
+export const requireTaskProjectRole = (...allowedRoles) => {
+    return async (req, res, next) => {
+        try {
+            await projectMemberService.requireTaskRole(
+                req.params.taskId,
+                req.user.userId,
+                allowedRoles
+            );
+
+            next();
+        } catch (error) {
+            return res.status(error.status || 500).json({
+                error: error.message,
             });
         }
     };

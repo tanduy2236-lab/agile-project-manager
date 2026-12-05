@@ -1,8 +1,17 @@
 import * as commentRepository from "../repositories/comment.repository.js";
-import prisma from "../config/prisma.js";
 import { createUserNotification } from "./notification.service.js";
-export const getTaskComments = async (taskId) => {
-    return await commentRepository.getCommentsByTaskId(taskId);;
+import * as projectMemberService from "./projectMember.service.js";
+
+const PROJECT_ROLES = ["OWNER", "ADMIN", "MEMBER"];
+
+export const getTaskComments = async (taskId, userId) => {
+    await projectMemberService.requireTaskRole(
+        taskId,
+        userId,
+        PROJECT_ROLES
+    );
+
+    return await commentRepository.getCommentsByTaskId(taskId);
 };
 
 export const createTaskComment = async (taskId, userId, content) => {
@@ -12,23 +21,11 @@ export const createTaskComment = async (taskId, userId, content) => {
     const taskIdNumber = Number(taskId);
     const userIdNumber = Number(userId);
 
-    const task = await prisma.task.findUnique({
-        where: {
-            id: taskIdNumber,
-        },
-        include: {
-            assignee: {
-                select: {
-                    id: true,
-                    name: true,
-                },
-            },
-        },
-    });
-
-    if (!task) {
-        throw new Error("Task not found.");
-    }
+    const { task } = await projectMemberService.requireTaskRole(
+        taskIdNumber,
+        userIdNumber,
+        PROJECT_ROLES
+    );
 
     const comment = await commentRepository.createComment({
         taskId: taskIdNumber,
@@ -58,6 +55,12 @@ export const updateTaskComment = async (commentId,userId,content) => {
         throw new Error("Comment not found.");
     }
 
+    await projectMemberService.requireTaskRole(
+        comment.taskId,
+        userId,
+        PROJECT_ROLES
+    );
+
     if (comment.userId !== Number(userId)) {
         throw new Error("You can only edit your own comment.");
     }
@@ -77,6 +80,12 @@ export const deleteTaskComment = async (commentId, userId) => {
     if (!comment) {
         throw new Error("Comment not found.");
     }
+
+    await projectMemberService.requireTaskRole(
+        comment.taskId,
+        userId,
+        PROJECT_ROLES
+    );
 
     if (comment.userId !== Number(userId)) {
         throw new Error("You can only delete your own comment.");

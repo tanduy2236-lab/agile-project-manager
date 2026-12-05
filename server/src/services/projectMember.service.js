@@ -1,4 +1,5 @@
 import * as projectMemberRepository from "../repositories/projectMember.repository.js";
+import prisma from "../config/prisma.js";
 import { recordActivity } from "./activity.service.js";
 
 // Ghi Activity an toàn, không làm gián đoạn nghiệp vụ chính
@@ -192,9 +193,11 @@ export const getMemberRole = async (projectId, userId) => {
     );
 
     if (!member) {
-        throw new Error(
+        const error = new Error(
             "User is not a member of this project."
         );
+        error.status = 403;
+        throw error;
     }
 
     return member.role;
@@ -209,10 +212,50 @@ export const requireRole = async (
     const role = await getMemberRole(projectId, userId);
 
     if (!allowedRoles.includes(role)) {
-        throw new Error(
+        const error = new Error(
             "You do not have permission to perform this action."
         );
+        error.status = 403;
+        throw error;
     }
 
     return role;
+};
+
+export const requireTaskRole = async (
+    taskId,
+    userId,
+    allowedRoles
+) => {
+    const numericTaskId = Number(taskId);
+
+    if (!Number.isInteger(numericTaskId) || numericTaskId <= 0) {
+        const error = new Error("Task ID is invalid.");
+        error.status = 400;
+        throw error;
+    }
+
+    const task = await prisma.task.findUnique({
+        where: { id: numericTaskId },
+        select: {
+            id: true,
+            projectId: true,
+            title: true,
+            assigneeId: true,
+        },
+    });
+
+    if (!task) {
+        const error = new Error("Task not found.");
+        error.status = 404;
+        throw error;
+    }
+
+    const role = await requireRole(
+        task.projectId,
+        userId,
+        allowedRoles
+    );
+
+    return { task, role };
 };

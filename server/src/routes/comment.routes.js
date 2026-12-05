@@ -8,18 +8,21 @@ import {
 } from "../controllers/comment.controller.js";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { requireTaskProjectRole } from "../middlewares/projectRole.middleware.js";
 
 const router = express.Router();
 
 router.get(
     "/tasks/:taskId/comments",
     authenticate,
+    requireTaskProjectRole("OWNER", "ADMIN", "MEMBER"),
     getTaskComments
 );
 
 router.post(
     "/tasks/:taskId/comments",
     authenticate,
+    requireTaskProjectRole("OWNER", "ADMIN", "MEMBER"),
     createTaskComment
 );
 

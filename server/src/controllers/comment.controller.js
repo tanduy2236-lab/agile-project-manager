@@ -4,11 +4,14 @@ export const getTaskComments = async (req, res) => {
     try {
         const { taskId } = req.params;
 
-        const comments = await commentService.getTaskComments(taskId);
+        const comments = await commentService.getTaskComments(
+            taskId,
+            req.user.userId
+        );
 
         return res.status(200).json(comments);
     }catch(error){
-        return res.status(500).json({
+        return res.status(error.status || 500).json({
             message: error.message,
         });
     }
@@ -27,7 +30,7 @@ export const createTaskComment = async (req, res) => {
 
         return res.status(201).json(comment);
     }catch(error){
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -46,7 +49,7 @@ export const updateTaskComment = async (req, res) => {
 
         return res.status(200).json(comment);
     } catch (error) {
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -63,7 +66,7 @@ export const deleteTaskComment = async (req, res) => {
 
         return res.status(200).json(result);
     }catch(error){
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             message: error.message,
         });
     }

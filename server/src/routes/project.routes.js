@@ -9,7 +9,7 @@ router.get("/", authenticate, getProjects);
 router.put(
     "/:id",
     authenticate,
-    requireProjectRole("OWNER", "ADMIN"),
+    requireProjectRole("OWNER"),
     updateProject
 );
 router.delete(
@@ -22,6 +22,7 @@ router.get("/:id", authenticate, getProjectById);
 router.patch(
     "/:id/complete",
     authenticate,
+    requireProjectRole("OWNER"),
     completeProject
 );
 
