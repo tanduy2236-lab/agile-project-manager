@@ -547,6 +547,11 @@ export default {
         editSprint: "Edit Sprint",
         editSprintDescription:
             "Update sprint information.",
+        editSprintDates: "Edit Sprint Dates",
+        editSprintDatesDescription:
+            "Update the start and end dates of this active sprint.",
+        invalidDateRange:
+            "Start date cannot be after end date.",
         sprintNameRequired:
             "Sprint name is required.",
         failedToUpdate:

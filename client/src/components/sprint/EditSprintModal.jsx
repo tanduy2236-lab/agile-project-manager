@@ -9,6 +9,7 @@ const EditSprintModal = ({
 }) => {
     const language = getSavedLanguage();
     const t = getTranslations(language);
+    const isActiveSprint = sprint?.status === "Active";
 
     const [formData, setFormData] = useState({
         name: "",
@@ -47,8 +48,17 @@ const EditSprintModal = ({
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.name.trim()) {
+        if (!isActiveSprint && !formData.name.trim()) {
             setError(t.sprints.sprintNameRequired);
+            return;
+        }
+
+        if (
+            formData.startDate &&
+            formData.endDate &&
+            formData.startDate > formData.endDate
+        ) {
+            setError(t.sprints.invalidDateRange);
             return;
         }
 
@@ -56,12 +66,19 @@ const EditSprintModal = ({
             setSubmitting(true);
             setError("");
 
-            await updateSprint(sprint.id, {
-                name: formData.name,
-                goal: formData.goal,
-                startDate: formData.startDate || null,
-                endDate: formData.endDate || null,
-            });
+            const updateData = isActiveSprint
+                ? {
+                      startDate: formData.startDate || null,
+                      endDate: formData.endDate || null,
+                  }
+                : {
+                      name: formData.name,
+                      goal: formData.goal,
+                      startDate: formData.startDate || null,
+                      endDate: formData.endDate || null,
+                  };
+
+            await updateSprint(sprint.id, updateData);
 
             if (onSuccess) {
                 await onSuccess();
@@ -89,11 +106,15 @@ const EditSprintModal = ({
 
                     <div>
                         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                            {t.sprints.editSprint}
+                            {isActiveSprint
+                                ? t.sprints.editSprintDates
+                                : t.sprints.editSprint}
                         </h2>
 
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            {t.sprints.editSprintDescription}
+                            {isActiveSprint
+                                ? t.sprints.editSprintDatesDescription
+                                : t.sprints.editSprintDescription}
                         </p>
                     </div>
 
@@ -116,7 +137,7 @@ const EditSprintModal = ({
                                 {error}
                             </div>
                         )}
-                        <div>
+                        {!isActiveSprint && <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 {t.sprints.sprintName}
                             </label>
@@ -129,8 +150,8 @@ const EditSprintModal = ({
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:ring-indigo-900"
                                 placeholder="Sprint 1"
                             />
-                        </div>
-                        <div>
+                        </div>}
+                        {!isActiveSprint && <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 {t.sprints.goal}
                             </label>
@@ -143,7 +164,7 @@ const EditSprintModal = ({
                                 className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:ring-indigo-900"
                                 placeholder={t.sprints.sprintGoalPlaceholder}
                             />
-                        </div>
+                        </div>}
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
@@ -171,6 +192,7 @@ const EditSprintModal = ({
                                     name="endDate"
                                     value={formData.endDate}
                                     onChange={handleChange}
+                                    min={formData.startDate || undefined}
                                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-900"
                                 />
                             </div>

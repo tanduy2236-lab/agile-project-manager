@@ -227,20 +227,30 @@ const createSprint = async (data) => {
     });
 };
 const updateSprint = async (sprintId, data) => {
+    const updateData = {};
+
+    if (data.name !== undefined) {
+        updateData.name = data.name;
+    }
+    if (data.goal !== undefined) {
+        updateData.goal = data.goal || null;
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "startDate")) {
+        updateData.startDate = data.startDate
+            ? new Date(data.startDate)
+            : null;
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "endDate")) {
+        updateData.endDate = data.endDate
+            ? new Date(data.endDate)
+            : null;
+    }
+
     return await prisma.sprint.update({
         where: {
             id: Number(sprintId),
         },
-        data: {
-            name: data.name,
-            goal: data.goal || null,
-            startDate: data.startDate
-                ? new Date(data.startDate)
-                : null,
-            endDate: data.endDate
-                ? new Date(data.endDate)
-                : null,
-        },
+        data: updateData,
     });
 };
 const deleteSprint = async (sprintId) => {

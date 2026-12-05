@@ -367,3 +367,9 @@ Hiện có thể xem và tải xuống từng phiên bản, nhưng chưa có tha
 ### 80. Tôi có thể lọc lịch sử hoạt động của dự án không?
 
 Có. Project Activity hỗ trợ phân trang và lọc theo loại hành động; mặc định mỗi trang lấy tối đa 10 hoạt động và backend giới hạn kích thước trang ở 50. Người xem phải là thành viên của dự án.
+
+### 81. JWT trong hệ thống tồn tại trong bao lâu và hết hạn thì xử lý thế nào?
+
+JWT được tạo khi đăng nhập thành công, với thông tin định danh `userId` và được ký bằng `JWT_SECRET`. Thời hạn token được cấu hình bằng biến môi trường `JWT_EXPIRATION`; trong cấu hình hiện tại là `7d`, tương ứng token hết hạn sau 7 ngày kể từ thời điểm phát hành. Frontend lưu token với khóa `accessToken` trong `localStorage` và gửi token qua header `Authorization: Bearer ...` cho API.
+
+Khi API nhận token hết hạn, sai chữ ký hoặc sai định dạng, backend xác thực bằng `jwt.verify` và trả HTTP 401. Phiên bản hiện tại chưa có refresh token hoặc cơ chế tự gia hạn: người dùng cần đăng nhập lại để nhận JWT mới. Nếu đăng xuất bằng `clearAuth`, hệ thống xóa `accessToken` và thông tin người dùng khỏi `localStorage`; trang Cài đặt hiện vẫn cần kiểm tra để dùng cùng luồng đăng xuất thống nhất.

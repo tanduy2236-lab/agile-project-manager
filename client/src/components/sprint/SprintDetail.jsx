@@ -183,7 +183,8 @@ const SprintDetail = ({ sprint, onUpdate, t }) => {
 
                     <div className="flex items-center gap-3">
 
-                        {detail.status === "Planning" && (
+                        {(detail.status === "Planning" ||
+                            detail.status === "Active") && (
                             <button
                                 type="button"
                                 onClick={() =>

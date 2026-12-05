@@ -147,13 +147,58 @@ const updateSprint = async (sprintId, data, userId) => {
         ["OWNER", "ADMIN"]
     );
 
-    if (!data.name || data.name.trim() === "") {
+    const hasDate = (field) =>
+        Object.prototype.hasOwnProperty.call(data, field);
+    let updateData = data;
+
+    if (sprint.status === "Active") {
+        if (hasDate("name") || hasDate("goal")) {
+            throw new Error(
+                "Only sprint dates can be changed after a sprint has started."
+            );
+        }
+
+        if (!hasDate("startDate") && !hasDate("endDate")) {
+            throw new Error("At least one sprint date is required.");
+        }
+
+        updateData = {
+            ...(hasDate("startDate") && {
+                startDate: data.startDate,
+            }),
+            ...(hasDate("endDate") && {
+                endDate: data.endDate,
+            }),
+        };
+    } else if (!data.name || data.name.trim() === "") {
         throw new Error("Sprint name is required");
+    }
+
+    const startDate = hasDate("startDate")
+        ? data.startDate
+            ? new Date(data.startDate)
+            : null
+        : sprint.startDate;
+    const endDate = hasDate("endDate")
+        ? data.endDate
+            ? new Date(data.endDate)
+            : null
+        : sprint.endDate;
+
+    if (
+        (startDate && Number.isNaN(startDate.getTime())) ||
+        (endDate && Number.isNaN(endDate.getTime()))
+    ) {
+        throw new Error("Sprint dates must be valid dates.");
+    }
+
+    if (startDate && endDate && startDate > endDate) {
+        throw new Error("Start date cannot be after end date");
     }
 
     const updatedSprint = await sprintRepository.updateSprint(
         sprintId,
-        data
+        updateData
     );
 
     await safeRecordActivity({
@@ -164,7 +209,7 @@ const updateSprint = async (sprintId, data, userId) => {
         metadata: {
             sprintId: updatedSprint.id,
             sprintName: updatedSprint.name,
-            changedFields: Object.keys(data),
+            changedFields: Object.keys(updateData),
         },
     });
 
