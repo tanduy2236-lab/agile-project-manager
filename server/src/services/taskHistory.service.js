@@ -5,7 +5,7 @@ const PROJECT_ROLES = ["OWNER", "ADMIN", "MEMBER"];
 
 export const createTaskHistory = async ({taskId,changedById,field,oldValue,newValue,}) => {
     if (changedById) {
-        await projectMemberService.requireTaskRole(
+        await projectMemberService.requireTaskEditableRole(
             taskId,
             changedById,
             PROJECT_ROLES

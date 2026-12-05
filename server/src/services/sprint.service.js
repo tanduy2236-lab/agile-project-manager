@@ -40,7 +40,7 @@ const startSprint = async (sprintId, userId) => {
         throw new Error("Sprint not found");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         sprint.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -68,7 +68,7 @@ const completeSprint = async (sprintId, userId) => {
         throw new Error("Sprint not found");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         sprint.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -99,7 +99,7 @@ const createSprint = async (data, userId) => {
         throw new Error("Project ID is required");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         data.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -141,7 +141,7 @@ const updateSprint = async (sprintId, data, userId) => {
         throw new Error("Sprint not found");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         sprint.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -177,7 +177,7 @@ const deleteSprint = async (sprintId, userId) => {
         throw new Error("Sprint not found");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         sprint.projectId,
         userId,
         ["OWNER", "ADMIN"]

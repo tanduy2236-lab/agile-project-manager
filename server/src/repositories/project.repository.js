@@ -209,4 +209,14 @@ export const completeProject = async (id) => {
         },
     });
 };
+export const reopenProject = async (id) => {
+    return await prisma.project.update({
+        where: {
+            id: Number(id),
+        },
+        data: {
+            status: "ACTIVE",
+        },
+    });
+};
 

@@ -290,6 +290,14 @@ export default {
             "Completing this project will change its status to",
 
         completing: "Completing...",
+        reopenProject: "Reopen Project",
+        reopenProjectConfirm:
+            "Are you sure you want to reopen this project?",
+        reopenWarning:
+            "The project will return to active status and editing will be enabled again.",
+        reopening: "Reopening...",
+        readOnlyNotice:
+            "This project is completed and read-only. Only the Owner can reopen it.",
         projectSetup: "Project Setup",
 
         createNewProject: "Create a new project",
@@ -339,6 +347,7 @@ export default {
             PROJECT_CREATED: "Project created",
             PROJECT_UPDATED: "Project updated",
             PROJECT_COMPLETED: "Project completed",
+            PROJECT_REOPENED: "Project reopened",
             SPRINT_CREATED: "Sprint created",
             SPRINT_UPDATED: "Sprint updated",
             SPRINT_STARTED: "Sprint started",

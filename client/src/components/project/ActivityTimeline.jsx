@@ -29,6 +29,7 @@ const activityActions = [
     { key: "PROJECT_CREATED", icon: CirclePlus, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-300" },
     { key: "PROJECT_UPDATED", icon: Pencil, tone: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-300" },
     { key: "PROJECT_COMPLETED", icon: Check, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-300" },
+    { key: "PROJECT_REOPENED", icon: RefreshCw, tone: "text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-300" },
     { key: "SPRINT_CREATED", icon: CirclePlus, tone: "text-blue-600 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-300" },
     { key: "SPRINT_UPDATED", icon: Pencil, tone: "text-violet-600 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-300" },
     { key: "SPRINT_STARTED", icon: Play, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-300" },

@@ -33,3 +33,7 @@ export const completeProject = async (id) => {
     const response = await api.patch(`/projects/${id}/complete`);
     return response.data;
 };
+export const reopenProject = async (id) => {
+    const response = await api.patch(`/projects/${id}/reopen`);
+    return response.data;
+};

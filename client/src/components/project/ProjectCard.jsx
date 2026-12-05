@@ -6,18 +6,24 @@ const ProjectCard = ({
     onEdit,
     onDelete,
     onComplete,
+    onReopen,
 }) => {
 
     const language = getSavedLanguage();
     const t = getTranslations(language);
 
-    const canEdit = project.role === "OWNER";
+    const canEdit =
+        project.role === "OWNER" &&
+        project.status !== "COMPLETED";
 
     const canDelete = project.role === "OWNER";
 
     const canComplete =
         project.role === "OWNER" &&
         project.status === "ACTIVE";
+    const canReopen =
+        project.role === "OWNER" &&
+        project.status === "COMPLETED";
 
     const isCompleted =
         project.status === "COMPLETED";
@@ -96,6 +102,15 @@ const ProjectCard = ({
                             <Check className="h-4 w-4" />
                             {t.projects.complete}
                         </span>
+                    </button>
+                )}
+
+                {canReopen && (
+                    <button
+                        onClick={() => onReopen(project)}
+                        className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/20"
+                    >
+                        {t.projects.reopenProject}
                     </button>
                 )}
             </div>

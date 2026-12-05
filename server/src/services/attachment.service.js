@@ -25,7 +25,7 @@ export const getTaskAttachmentById = async (id, userId) => {
         return null;
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         attachment.task.projectId,
         userId,
         PROJECT_ROLES
@@ -36,7 +36,7 @@ export const getTaskAttachmentById = async (id, userId) => {
 
 export const uploadTaskAttachment = async ({taskId,userId,file,}) => {
     const { task: authorizedTask } =
-        await projectMemberService.requireTaskRole(
+        await projectMemberService.requireTaskEditableRole(
             taskId,
             userId,
             PROJECT_ROLES
@@ -76,7 +76,11 @@ export const removeTaskAttachment = async (id, userId) => {
         return { count: 0 };
     }
 
-    await projectMemberService.requireRole(
+    if (!attachment.task) {
+        return { count: 0 };
+    }
+
+    await projectMemberService.requireProjectEditableRole(
         attachment.task.projectId,
         userId,
         PROJECT_ROLES

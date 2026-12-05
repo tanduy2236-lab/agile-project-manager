@@ -35,6 +35,13 @@ const requireTaskAccess = async (task, userId) => {
         ["OWNER", "ADMIN", "MEMBER"]
     );
 };
+const requireTaskEditableAccess = async (task, userId) => {
+    await projectMemberService.requireProjectEditableRole(
+        task.projectId,
+        userId,
+        ["OWNER", "ADMIN", "MEMBER"]
+    );
+};
 const createsCycle = (taskId, dependsOnTaskId, dependencies) => {
     const graph = new Map();
     for (const dependency of dependencies) {
@@ -112,7 +119,7 @@ export const createTaskDependency = async (
     const task = await getTaskOrThrow(taskIdNumber);
     const dependsOnTask = await getTaskOrThrow(dependsOnTaskIdNumber);
 
-    await requireTaskAccess(task, userIdNumber);
+    await requireTaskEditableAccess(task, userIdNumber);
 
     if (task.projectId !== dependsOnTask.projectId) {
         throw createError(
@@ -173,7 +180,7 @@ export const deleteTaskDependency = async (
 
     const task = await getTaskOrThrow(taskIdNumber);
 
-    await requireTaskAccess(task, userId);
+    await requireTaskEditableAccess(task, userId);
 
     const dependencies =
         await taskDependencyRepository.findBlockedBy(taskIdNumber);

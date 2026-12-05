@@ -11,7 +11,7 @@ export const getMembers = async (req, res) => {
     } catch (error) {
         console.error("Error getting project members:", error);
 
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             error: error.message,
         });
     }
@@ -32,7 +32,7 @@ export const addMember = async (req, res) => {
     } catch (error) {
         console.error("Error adding project member:", error);
 
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             error: error.message,
         });
     }
@@ -57,7 +57,7 @@ export const updateMemberRole = async (req, res) => {
     } catch (error) {
         console.error("Error updating member role:", error);
 
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             error: error.message,
         });
     }
@@ -84,7 +84,7 @@ export const removeMember = async (req, res) => {
             error
         );
 
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
             error: error.message
         });
     }

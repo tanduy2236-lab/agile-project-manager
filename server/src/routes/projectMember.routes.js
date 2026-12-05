@@ -6,7 +6,10 @@ import {
     updateMemberRole,
     removeMember
 } from "../controllers/projectMember.controller.js";
-import { requireProjectRole } from "../middlewares/projectRole.middleware.js";
+import {
+    requireProjectEditable,
+    requireProjectRole,
+} from "../middlewares/projectRole.middleware.js";
 const router = express.Router();
 
 router.get(
@@ -19,19 +22,19 @@ router.get(
 router.post(
     "/projects/:projectId/members",
     authenticate,
-    requireProjectRole("OWNER", "ADMIN"),
+    requireProjectEditable("OWNER", "ADMIN"),
     addMember
 );
 router.put(
     "/projects/:projectId/members/:userId",
     authenticate,
-    requireProjectRole("OWNER"),
+    requireProjectEditable("OWNER"),
     updateMemberRole
 );
 router.delete(
     "/projects/:projectId/members/:userId",
     authenticate,
-    requireProjectRole("OWNER", "ADMIN"),
+    requireProjectEditable("OWNER", "ADMIN"),
     removeMember
 );
 export default router;

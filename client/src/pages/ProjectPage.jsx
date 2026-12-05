@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { deleteProject, getProjects, completeProject } from "../api/project.api";
+import {
+    deleteProject,
+    getProjects,
+    completeProject,
+    reopenProject,
+} from "../api/project.api";
 import ProjectList from "../components/project/ProjectList";
 import ProjectHeader from "../components/project/ProjectHeader";
 import ProjectToolbar from "../components/project/ProjectToolbar";
@@ -7,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import DeleteProjectModal from "../components/project/DeleteProjectModal";
 import { getTranslations, getSavedLanguage } from "../utils/language";
 import CompleteProjectModal from "../components/project/CompleteProjectModal";
+import ReopenProjectModal from "../components/project/ReopenProjectModal";
 const ProjectPage = () => {
     const navigate = useNavigate();
     const language = getSavedLanguage();
@@ -20,6 +26,8 @@ const ProjectPage = () => {
     const [sortBy, setSortBy] = useState("NAME_ASC");
     const [showCompleteModal, setShowCompleteModal] = useState(false);
     const [isCompleting, setIsCompleting] = useState(false);
+    const [showReopenModal, setShowReopenModal] = useState(false);
+    const [isReopening, setIsReopening] = useState(false);
 
     const loadProjects = async () => {
         try {
@@ -113,6 +121,38 @@ const ProjectPage = () => {
     if (isCompleting) return;
 
     setShowCompleteModal(false);
+    setSelectedProject(null);
+};
+const handleReopenProject = (project) => {
+    if (
+        project.role !== "OWNER" ||
+        project.status !== "COMPLETED"
+    ) {
+        return;
+    }
+
+    setSelectedProject(project);
+    setShowReopenModal(true);
+};
+const confirmReopen = async () => {
+    if (!selectedProject) return;
+
+    try {
+        setIsReopening(true);
+        await reopenProject(selectedProject.id);
+        await loadProjects();
+        setShowReopenModal(false);
+        setSelectedProject(null);
+    } catch (error) {
+        console.log(error);
+    } finally {
+        setIsReopening(false);
+    }
+};
+const closeReopenModal = () => {
+    if (isReopening) return;
+
+    setShowReopenModal(false);
     setSelectedProject(null);
 };
     const handleOpenProject = (project) => {
@@ -213,6 +253,7 @@ const ProjectPage = () => {
                     onEdit={handleEditProject}
                     onDelete={handleDeleteProject}
                     onComplete={handleCompleteProject}
+                    onReopen={handleReopenProject}
                 />
             </main>
             <DeleteProjectModal
@@ -230,6 +271,13 @@ const ProjectPage = () => {
                 loading={isCompleting}
                 onCancel={closeCompleteModal}
                 onConfirm={confirmComplete}
+            />
+            <ReopenProjectModal
+                isOpen={showReopenModal}
+                project={selectedProject}
+                loading={isReopening}
+                onCancel={closeReopenModal}
+                onConfirm={confirmReopen}
             />
         </div>
     );

@@ -40,7 +40,7 @@ export const getBoardByProjectId = async (projectId, userId) => {
 export const createTaskColumn = async (projectId, columnData, userId) => {
     const projectIdNumber = Number(projectId);
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         projectIdNumber,
         userId,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -120,7 +120,7 @@ export const updateTaskColumn = async (projectId, columnId, columnData, userId) 
     const projectIdNumber = Number(projectId);
     const columnIdNumber = Number(columnId);
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         projectIdNumber,
         userId,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -181,7 +181,7 @@ export const deleteTaskColumn = async (projectId, columnId, userId) => {
     const projectIdNumber = Number(projectId);
     const columnIdNumber = Number(columnId);
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         projectIdNumber,
         userId,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -228,7 +228,7 @@ export const deleteTaskColumn = async (projectId, columnId, userId) => {
 
 export const createTask = async (taskData, userId) => {
     const {projectId,columnId,title,description,priority,assigneeId,dueDate,position} = taskData;
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         projectId,
         userId,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -322,7 +322,7 @@ export const updateTask = async (taskId, data, changedById) => {
         throw new Error("Task not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         task.projectId,
         changedById,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -470,7 +470,7 @@ export const moveTask = async (
         throw error;
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         task.projectId,
         changedById,
         ["OWNER", "ADMIN", "MEMBER"]
@@ -619,7 +619,7 @@ export const deleteTask = async (taskId, userId) => {
         throw new Error("Task not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         task.projectId,
         userId,
         ["OWNER", "ADMIN"]

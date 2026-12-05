@@ -42,7 +42,7 @@ export const createBacklog = async (req, res) => {
     } catch (error) {
         console.error("Create backlog error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -62,7 +62,7 @@ export const updateBacklog = async (req, res) => {
     } catch (error) {
         console.error("Update backlog error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -83,7 +83,7 @@ export const deleteBacklog = async (req, res) => {
     } catch (error) {
         console.error("Delete backlog error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -104,7 +104,7 @@ export const moveBacklogItem = async (req, res) => {
     } catch (error) {
         console.error("Move backlog error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -125,7 +125,7 @@ export const addToSprint = async (req, res) => {
     } catch (error) {
         console.error("Add to sprint error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }
@@ -144,7 +144,7 @@ export const removeFromSprint = async (req, res) => {
     } catch (error) {
         console.error("Remove from sprint error:", error);
 
-        res.status(400).json({
+        res.status(error.status || 400).json({
             message: error.message,
         });
     }

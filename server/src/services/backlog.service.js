@@ -23,7 +23,7 @@ export const createBacklogItem = async (projectId,backlogItem,userId) => {
     console.log("backlogItem.title:", backlogItem?.title);
     console.log("=============================");
     
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -48,7 +48,7 @@ export const updateBacklogItem = async (id,backlogItem,userId) => {
         throw new Error("Backlog item not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         story.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -68,7 +68,7 @@ export const deleteBacklogItem = async (
         throw new Error("Backlog item not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         story.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -89,7 +89,7 @@ export const moveBacklogItem = async (
         throw new Error("Backlog item not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         story.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -113,7 +113,7 @@ export const addToSprint = async (
         throw new Error("Backlog item not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         story.projectId,
         userId,
         ["OWNER", "ADMIN"]
@@ -158,7 +158,7 @@ export const removeFromSprint = async (
         throw new Error("Backlog item not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         story.projectId,
         userId,
         ["OWNER", "ADMIN"]

@@ -24,6 +24,8 @@ export const addMember = async (
     data,
     performedByUserId
 ) => {
+    await requireProjectActive(projectId);
+
     const { email, role } = data;
 
     if (!email?.trim()) {
@@ -87,6 +89,8 @@ export const updateMemberRole = async (
     role,
     performedByUserId
 ) => {
+    await requireProjectActive(projectId);
+
     if (!role) {
         throw new Error("Role is required.");
     }
@@ -142,6 +146,8 @@ export const removeMember = async (
     requesterRole,
     performedByUserId
 ) => {
+    await requireProjectActive(projectId);
+
     const member = await projectMemberRepository.findMember(
         projectId,
         userId
@@ -222,6 +228,39 @@ export const requireRole = async (
     return role;
 };
 
+export const requireProjectActive = async (projectId) => {
+    const project = await prisma.project.findUnique({
+        where: { id: Number(projectId) },
+        select: { id: true, status: true },
+    });
+
+    if (!project) {
+        const error = new Error("Project not found.");
+        error.status = 404;
+        throw error;
+    }
+
+    if (project.status !== "ACTIVE") {
+        const error = new Error(
+            "Project is completed. Reopen it before making changes."
+        );
+        error.status = 409;
+        throw error;
+    }
+
+    return project;
+};
+
+export const requireProjectEditableRole = async (
+    projectId,
+    userId,
+    allowedRoles
+) => {
+    const role = await requireRole(projectId, userId, allowedRoles);
+    await requireProjectActive(projectId);
+    return role;
+};
+
 export const requireTaskRole = async (
     taskId,
     userId,
@@ -258,4 +297,43 @@ export const requireTaskRole = async (
     );
 
     return { task, role };
+};
+
+export const requireTaskEditableRole = async (
+    taskId,
+    userId,
+    allowedRoles
+) => {
+    const access = await requireTaskRole(
+        taskId,
+        userId,
+        allowedRoles
+    );
+    await requireProjectActive(access.task.projectId);
+    return access;
+};
+
+export const requireDocumentEditableRole = async (
+    documentId,
+    userId,
+    allowedRoles
+) => {
+    const document = await prisma.document.findUnique({
+        where: { id: Number(documentId) },
+        select: { id: true, projectId: true },
+    });
+
+    if (!document) {
+        const error = new Error("Document not found.");
+        error.status = 404;
+        throw error;
+    }
+
+    const role = await requireProjectEditableRole(
+        document.projectId,
+        userId,
+        allowedRoles
+    );
+
+    return { document, role };
 };

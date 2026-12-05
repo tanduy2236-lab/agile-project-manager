@@ -31,7 +31,7 @@ export const getFoldersController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to load document folders",
@@ -76,7 +76,7 @@ export const createFolderController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to create document folder",
@@ -127,7 +127,7 @@ export const updateFolderController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to update document folder",
@@ -168,7 +168,7 @@ export const deleteFolderController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to delete document folder",

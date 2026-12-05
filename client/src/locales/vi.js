@@ -291,6 +291,14 @@ export default {
             "Hoàn thành dự án sẽ thay đổi trạng thái của dự án thành",
 
         completing: "Đang hoàn thành...",
+        reopenProject: "Mở lại dự án",
+        reopenProjectConfirm:
+            "Bạn có chắc chắn muốn mở lại dự án này không?",
+        reopenWarning:
+            "Dự án sẽ chuyển về trạng thái hoạt động và cho phép chỉnh sửa trở lại.",
+        reopening: "Đang mở lại...",
+        readOnlyNotice:
+            "Dự án đã hoàn thành và hiện ở chế độ chỉ đọc. Chỉ Owner mới có thể mở lại dự án.",
         projectSetup: "Thiết lập dự án",
 
         createNewProject: "Tạo dự án mới",
@@ -343,6 +351,7 @@ export default {
             PROJECT_CREATED: "Tạo dự án",
             PROJECT_UPDATED: "Cập nhật dự án",
             PROJECT_COMPLETED: "Hoàn thành dự án",
+            PROJECT_REOPENED: "Mở lại dự án",
             SPRINT_CREATED: "Tạo Sprint",
             SPRINT_UPDATED: "Cập nhật Sprint",
             SPRINT_STARTED: "Bắt đầu Sprint",

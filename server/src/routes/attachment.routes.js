@@ -9,7 +9,10 @@ import {
 
 import upload, { handleUploadError } from "../middlewares/upload.middleware.js";
 import {authenticate} from "../middlewares/auth.middleware.js";
-import { requireTaskProjectRole } from "../middlewares/projectRole.middleware.js";
+import {
+    requireTaskProjectRole,
+    requireTaskProjectEditable,
+} from "../middlewares/projectRole.middleware.js";
 
 const router = express.Router();
 
@@ -23,7 +26,7 @@ router.get(
 router.post(
     "/tasks/:taskId/attachments",
     authenticate,
-    requireTaskProjectRole("OWNER", "ADMIN", "MEMBER"),
+    requireTaskProjectEditable("OWNER", "ADMIN", "MEMBER"),
     upload.single("file"),
     handleUploadError,
     uploadAttachment

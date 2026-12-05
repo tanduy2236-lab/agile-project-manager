@@ -68,3 +68,57 @@ export const requireTaskProjectRole = (...allowedRoles) => {
         }
     };
 };
+
+export const requireProjectEditable = (...allowedRoles) => {
+    return async (req, res, next) => {
+        try {
+            const projectId = Number(
+                req.params.projectId || req.params.id
+            );
+            await projectMemberService.requireProjectEditableRole(
+                projectId,
+                req.user.userId,
+                allowedRoles
+            );
+            next();
+        } catch (error) {
+            return res.status(error.status || 500).json({
+                error: error.message,
+            });
+        }
+    };
+};
+
+export const requireTaskProjectEditable = (...allowedRoles) => {
+    return async (req, res, next) => {
+        try {
+            await projectMemberService.requireTaskEditableRole(
+                req.params.taskId,
+                req.user.userId,
+                allowedRoles
+            );
+            next();
+        } catch (error) {
+            return res.status(error.status || 500).json({
+                error: error.message,
+            });
+        }
+    };
+};
+
+export const requireDocumentProjectEditable = (...allowedRoles) => {
+    return async (req, res, next) => {
+        try {
+            await projectMemberService.requireDocumentEditableRole(
+                req.params.documentId,
+                req.user.userId,
+                allowedRoles
+            );
+            next();
+        } catch (error) {
+            return res.status(error.status || 500).json({
+                error: error.message,
+            });
+        }
+    };
+};

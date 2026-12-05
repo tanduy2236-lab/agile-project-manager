@@ -1,5 +1,5 @@
 import express from 'express';
-import { createProject,getProjects,getProjectById,updateProject,deleteProject,completeProject } from '../controllers/project.controller.js';
+import { createProject,getProjects,getProjectById,updateProject,deleteProject,completeProject,reopenProject } from '../controllers/project.controller.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import { requireProjectRole } from '../middlewares/projectRole.middleware.js';
 const router = express.Router();
@@ -24,6 +24,12 @@ router.patch(
     authenticate,
     requireProjectRole("OWNER"),
     completeProject
+);
+router.patch(
+    "/:id/reopen",
+    authenticate,
+    requireProjectRole("OWNER"),
+    reopenProject
 );
 
 

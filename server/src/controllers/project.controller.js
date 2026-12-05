@@ -45,7 +45,7 @@ export const updateProject = async (req, res) => {
 
         res.json(project);
     } catch (error) {
-        res.status(400).json({
+        res.status(error.status || 400).json({
             error: error.message,
         });
     }
@@ -91,7 +91,23 @@ export const completeProject = async (req, res) => {
             project,
         });
     }catch (error) {
-        res.status(400).json({
+        res.status(error.status || 400).json({
+            error: error.message,
+        });
+    }
+};
+export const reopenProject = async (req, res) => {
+    try {
+        const project = await projectService.reopenProject(
+            Number(req.params.id),
+            req.user.userId
+        );
+        res.json({
+            message: "Project reopened successfully",
+            project,
+        });
+    } catch (error) {
+        res.status(error.status || 400).json({
             error: error.message,
         });
     }

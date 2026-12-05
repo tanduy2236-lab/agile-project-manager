@@ -11,8 +11,11 @@ const ALLOWED_ACTIONS = [
     "SEND_NOTIFICATION",
     "CREATE_ACTIVITY",
 ];
-const checkProjectPermission = async (projectId, userId) => {
-    await projectMemberService.requireRole(
+const checkProjectPermission = async (projectId, userId, editable = false) => {
+    const checkRole = editable
+        ? projectMemberService.requireProjectEditableRole
+        : projectMemberService.requireRole;
+    await checkRole(
         Number(projectId),
         Number(userId),
         ["OWNER", "ADMIN"]
@@ -28,7 +31,7 @@ export const createAutomation = async (
     userId,
     data
 ) => {
-    await checkProjectPermission(projectId, userId);
+    await checkProjectPermission(projectId, userId, true);
 
     const {
         name,
@@ -74,7 +77,7 @@ export const getAutomationsByProject = async (
 };
 
 // Lấy chi tiết Automation và kiểm tra quyền
-const getAuthorizedAutomation = async (id, userId) => {
+const getAuthorizedAutomation = async (id, userId, editable = false) => {
     const automation =
         await automationRepository.getAutomationById(id);
 
@@ -84,7 +87,8 @@ const getAuthorizedAutomation = async (id, userId) => {
 
     await checkProjectPermission(
         automation.projectId,
-        userId
+        userId,
+        editable
     );
 
     return automation;
@@ -96,7 +100,7 @@ export const updateAutomation = async (
     userId,
     data
 ) => {
-    await getAuthorizedAutomation(id, userId);
+    await getAuthorizedAutomation(id, userId, true);
 
     const updateData = {};
 
@@ -150,7 +154,7 @@ export const updateAutomation = async (
 // Bật / Tắt Automation
 export const toggleAutomation = async (id, userId) => {
     const automation =
-        await getAuthorizedAutomation(id, userId);
+        await getAuthorizedAutomation(id, userId, true);
 
     return await automationRepository.updateAutomation(
         id,
@@ -162,7 +166,7 @@ export const toggleAutomation = async (id, userId) => {
 
 // Xóa Automation
 export const deleteAutomation = async (id, userId) => {
-    await getAuthorizedAutomation(id, userId);
+    await getAuthorizedAutomation(id, userId, true);
 
     return await automationRepository.deleteAutomation(id);
 };

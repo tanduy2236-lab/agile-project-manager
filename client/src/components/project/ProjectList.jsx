@@ -8,6 +8,7 @@ const ProjectList = ({
     onEdit,
     onDelete,
     onComplete,
+    onReopen,
 }) => {
 
     const language = getSavedLanguage();
@@ -44,6 +45,7 @@ const ProjectList = ({
                         onEdit={onEdit}
                         onDelete={onDelete}
                         onComplete={onComplete}
+                        onReopen={onReopen}
                     />
                 ))}
             </div>

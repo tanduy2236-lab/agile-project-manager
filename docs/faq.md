@@ -218,3 +218,152 @@ API yêu cầu xác thực trước. Người chưa đăng nhập không có tok
 ### 46. Bộ kiểm thử hiện tại đã kiểm chứng toàn bộ ma trận phân quyền chưa?
 
 Chưa. Có kiểm thử Playwright cho một số tình huống xác thực và một số luồng chức năng, nhưng bộ test hiện có chưa kiểm chứng đầy đủ từng vai trò trên mọi API. Khi bảo vệ, nên trình bày ma trận trên là chính sách thể hiện trong mã nguồn và nêu việc bổ sung kiểm thử theo từng vai trò là hướng hoàn thiện.
+
+## Câu hỏi về Workflow Automation
+
+### 47. Workflow Automation là gì?
+
+Workflow Automation cho phép tạo quy tắc theo mô hình **sự kiện xảy ra → điều kiện (nếu có) → hành động**. Ví dụ: khi Task được chuyển từ “To Do” sang “In Progress”, hệ thống có thể gửi thông báo cho người được giao hoặc ghi một hoạt động vào dự án.
+
+### 48. Ai có quyền tạo và quản lý quy tắc Automation?
+
+Owner và Admin của dự án có thể xem, tạo, sửa, bật/tắt, xóa quy tắc và xem lịch sử thực thi. Backend kiểm tra vai trò dự án cho các thao tác này; Member không có quyền quản trị Automation.
+
+### 49. Làm cách nào để tạo một quy tắc?
+
+Trong trang Automation của dự án, chọn **Create Rule/Tạo quy tắc**, nhập tên quy tắc (bắt buộc), có thể thêm mô tả, chọn trạng thái nguồn và trạng thái đích, rồi chọn hành động. Có thể để trống trạng thái nguồn hoặc đích để áp dụng cho mọi trạng thái tương ứng. Cuối cùng lưu quy tắc.
+
+### 50. Những sự kiện nào hiện thực sự kích hoạt quy tắc?
+
+Giao diện hiện chỉ cho tạo trigger **Task Status Changed** (Task đổi cột trạng thái). Backend khai báo thêm `TASK_ASSIGNED` và `TASK_DUE_DATE_APPROACHING` là giá trị trigger hợp lệ, nhưng luồng hiện tại chỉ gọi Automation Engine khi trạng thái Task thay đổi. Vì vậy, không nên trình bày sự kiện phân công hoặc sắp đến hạn là đã tự động chạy trong phiên bản hiện tại.
+
+### 51. Điều kiện trạng thái nguồn và đích được áp dụng ra sao?
+
+Nếu quy tắc có `fromStatus`, Task phải được chuyển từ đúng cột đó; nếu có `toStatus`, Task phải được chuyển đến đúng cột đó. Khi chọn cả hai, cả hai điều kiện phải khớp. Để trống cả hai thì quy tắc được xét mỗi khi Task chuyển trạng thái. Danh sách lựa chọn lấy từ các cột Board của dự án, ngoại trừ cột Backlog.
+
+### 52. Có thể chọn những hành động nào?
+
+Hiện có hai hành động:
+
+- **Gửi thông báo cho người được giao:** gửi thông báo gắn với Task. Có thể nhập nội dung tùy chỉnh; nếu bỏ trống, hệ thống dùng nội dung mặc định.
+- **Ghi hoạt động dự án:** thêm một mục Activity ghi nhận Task đã chuyển trạng thái. Có thể nhập mô tả tùy chỉnh; nếu bỏ trống, hệ thống tạo mô tả mặc định.
+
+### 53. Điều gì xảy ra nếu Task chưa được giao cho ai?
+
+Nếu hành động là gửi thông báo nhưng Task chưa có người được giao, hệ thống không gửi thông báo và ghi kết quả thực thi là **SKIPPED** với lý do Task chưa được giao. Hành động ghi Activity không phụ thuộc vào người nhận Task.
+
+### 54. Quy tắc mới có chạy ngay không? Làm sao tạm dừng?
+
+Quy tắc mới mặc định được bật. Có thể dùng nút bật/tắt trên thẻ quy tắc để tạm dừng hoặc kích hoạt lại; Engine chỉ lấy các quy tắc đang bật. Khi tạm dừng, quy tắc vẫn được lưu và có thể bật lại sau.
+
+### 55. Lịch sử thực thi cho biết những gì?
+
+Chọn **History/Lịch sử** trên quy tắc để xem các lần chạy theo trang, gồm Task liên quan, trạng thái trước/sau nếu có, thông báo kết quả và thời điểm chạy. Kết quả có thể là **SUCCESS** (thành công), **SKIPPED** (bị bỏ qua do điều kiện không khớp hoặc không có người nhận) hoặc **FAILED** (hành động phát sinh lỗi).
+
+### 56. Một quy tắc lỗi có làm dừng các quy tắc khác không?
+
+Engine xử lý từng quy tắc độc lập. Nếu một hành động thất bại, lỗi được ghi vào lịch sử của quy tắc đó và vòng xử lý tiếp tục với các quy tắc còn lại. Nếu điều kiện không khớp, lần chạy được ghi là SKIPPED và quy tắc tiếp theo vẫn được xét.
+
+### 57. Automation chạy ở thời điểm nào?
+
+Trong luồng hiện tại, Engine được gọi sau khi Task được chuyển sang cột trạng thái mới. Các quy tắc đang bật có trigger tương ứng sẽ được đọc, kiểm tra điều kiện rồi thực thi trong cùng luồng xử lý cập nhật trạng thái; đây không phải trình thiết kế lịch chạy tổng quát cho mọi loại sự kiện.
+
+### 58. Có thể sửa hoặc xóa quy tắc sau khi tạo không?
+
+Có. Owner/Admin có thể sửa tên, mô tả, điều kiện, hành động và cấu hình hành động; có thể bật/tắt hoặc xóa quy tắc. Lịch sử thực thi được xem theo từng quy tắc và phân trang; xóa quy tắc cũng xóa liên kết lịch sử theo quan hệ dữ liệu của hệ thống.
+
+### 59. Giới hạn hiện tại của Workflow Automation là gì?
+
+Giao diện chỉ cấu hình trigger đổi trạng thái và hai hành động nêu trên; điều kiện hiện chỉ lọc trạng thái nguồn/đích. Dù backend khai báo thêm trigger phân công và sắp đến hạn, hiện chưa có luồng gọi Engine cho các trigger đó. Hướng phát triển có thể bổ sung trigger thực sự cho các sự kiện này, điều kiện phong phú hơn và thêm loại hành động.
+
+## Giới hạn sau khi hoàn thành dự án
+
+### 60. Điều kiện để hoàn thành dự án là gì?
+
+Chỉ Owner được hoàn thành dự án. Backend từ chối thao tác nếu dự án đã hoàn thành hoặc còn Sprint chưa ở trạng thái **Completed**. Nếu dự án chưa có Sprint, điều kiện “không còn Sprint chưa hoàn thành” vẫn được thỏa mãn nên Owner có thể hoàn thành dự án.
+
+### 61. Hệ thống thay đổi những gì khi dự án được hoàn thành?
+
+Trạng thái dự án được cập nhật thành `COMPLETED` và hệ thống ghi một hoạt động `PROJECT_COMPLETED`. Dự án chuyển sang chế độ chỉ đọc: các thao tác ghi dữ liệu dự án bị từ chối ở backend. Hệ thống không xóa dữ liệu hay thành viên.
+
+### 62. Sau khi hoàn thành, thành viên còn sửa được Task hoặc Backlog không?
+
+Không. Backend từ chối các thao tác ghi liên quan đến Task, cột Board, Backlog, Sprint, thành viên, bình luận, tệp đính kèm, quan hệ phụ thuộc, tài liệu, thư mục và Workflow Automation. Các API đọc vẫn hoạt động. Owner vẫn có thể xóa dự án đã hoàn thành.
+
+### 63. Có thể mở lại dự án đã hoàn thành không?
+
+Có. Chỉ Owner mới có thể mở lại dự án bằng chức năng **Mở lại dự án** trong danh sách dự án hoặc trang chi tiết. Trạng thái được chuyển từ `COMPLETED` về `ACTIVE`, thao tác này được ghi vào Activity với hành động `PROJECT_REOPENED`, và các chức năng chỉnh sửa được mở lại. API chỉ cho mở lại dự án hiện đang ở trạng thái `COMPLETED`.
+
+### 64. Có thể xóa dự án sau khi hoàn thành không?
+
+Có. Owner vẫn có thể xóa dự án; backend không cấm xóa dựa trên trạng thái hoàn thành. Đây là thao tác xóa, khác với hoàn thành dự án.
+
+### 65. Nên cải thiện quy trình hoàn thành dự án như thế nào?
+
+Có thể tiếp tục mở rộng kiểm thử tự động để bao phủ từng nhóm API ghi và phân quyền mở lại. Hiện tại, việc hoàn thành và mở lại đều ghi Activity; thao tác xóa vẫn được cho phép với Owner ngay cả khi dự án đã hoàn thành.
+
+## Dashboard, theo dõi và cộng tác
+
+### 66. Các chỉ số trên Dashboard được tính như thế nào?
+
+Dashboard tổng hợp các dự án mà tài khoản là Owner hoặc thành viên, số Sprint đang hoạt động, số Task được giao cho chính người dùng và số Task được giao cho họ đã quá hạn. Tiến độ từng dự án được tính từ số Task nằm trong cột **Done** chia cho tổng số Task của dự án. Dashboard cũng hiển thị tối đa năm thay đổi Task gần đây.
+
+### 67. Sprint Analytics cho biết những thông tin nào?
+
+Phần phân tích Sprint thống kê tổng số Task, số đã hoàn thành, đang thực hiện và còn lại; tính tỷ lệ hoàn thành theo số Task và theo Story Point; đồng thời hiển thị phân bố Task/Story Point theo từng cột. Task chưa có Story Point được tính riêng là chưa ước lượng. Hệ thống nhận diện trạng thái hoàn thành dựa trên tên cột hoặc trạng thái tương ứng.
+
+### 68. Burndown cần dữ liệu gì và đường biểu đồ thể hiện điều gì?
+
+Sprint cần có cả ngày bắt đầu và ngày kết thúc thì mới xem được Burndown. Biểu đồ thể hiện Story Point còn lại theo từng ngày dựa trên trạng thái Task và lịch sử chuyển cột; đường lý tưởng phân bổ tổng Story Point giảm đều trong khoảng thời gian Sprint. Task không có Story Point hoặc có giá trị bằng 0 không làm tăng lượng công việc còn lại trên biểu đồ.
+
+### 69. Task Dependency hoạt động ra sao? Dependency có thể chặn hoàn thành Task không?
+
+Dependency biểu diễn quan hệ một Task cần chờ Task khác. Hai Task phải thuộc cùng dự án; không thể phụ thuộc vào chính mình hoặc tạo vòng lặp. Nếu Task đang bị chặn còn dependency chưa hoàn thành, backend từ chối chuyển Task đó sang cột hoàn thành và giao diện hiển thị số dependency chưa xong.
+
+### 70. Điều gì xảy ra nếu hai người cùng sửa một Task?
+
+Khi cập nhật hoặc di chuyển Task, ứng dụng gửi kèm số phiên bản hiện tại. Backend chỉ ghi thay đổi nếu phiên bản vẫn khớp, sau đó tăng phiên bản. Nếu người khác đã cập nhật trước, API trả xung đột `409` (`TASK_VERSION_CONFLICT`); người dùng cần tải lại thông tin mới nhất rồi thực hiện lại thay đổi.
+
+### 71. Scrum Board cập nhật thay đổi của thành viên khác theo thời gian thực không?
+
+Board dùng Socket.IO đã xác thực; server chỉ cho thành viên dự án tham gia kênh của dự án. Trong luồng hiện tại, sự kiện chuyển Task (`task:moved`) được gửi tới các Board đang mở để chúng tải lại dữ liệu. Không nên hiểu đây là đồng bộ thời gian thực cho mọi loại thay đổi trong ứng dụng.
+
+### 72. Task History khác Project Activity như thế nào?
+
+**Task History** tập trung vào thay đổi của từng Task, chẳng hạn trường dữ liệu hoặc cột cũ/mới, kèm người thực hiện và thời điểm. **Project Activity** là dòng sự kiện ở cấp dự án, ghi lại các hoạt động như tạo/cập nhật Task, chuyển Task, thay đổi Sprint hoặc thành viên; danh sách có phân trang và có thể lọc theo loại hoạt động. Phần hoạt động gần đây trên Dashboard là các lịch sử Task, không phải toàn bộ Project Activity.
+
+## Thông báo, cài đặt và hồ sơ
+
+### 73. Hệ thống phát hiện Task sắp đến hạn hoặc quá hạn như thế nào?
+
+Backend chạy tác vụ kiểm tra deadline mỗi phút. Với Task đã giao người thực hiện và chưa ở trạng thái Done, hệ thống tạo thông báo khi deadline đã qua hoặc khi deadline sắp tới. Mỗi loại thông báo deadline được tạo tối đa một lần cho một Task để tránh lặp lại cùng một cảnh báo.
+
+### 74. Tắt thông báo trong Cài đặt có ngăn mọi thông báo được tạo không?
+
+Các lựa chọn thông báo chung, thông báo được giao Task, cập nhật Task và thông báo dự án được lưu trong cài đặt tài khoản. Tuy nhiên, các luồng tạo thông báo hiện tại chưa kiểm tra nhất quán các lựa chọn này trước khi ghi thông báo. Vì vậy, ở phiên bản hiện tại không nên đảm bảo rằng tắt một tùy chọn sẽ chặn mọi thông báo thuộc nhóm đó.
+
+### 75. Nội dung thông báo hiển thị theo ngôn ngữ nào?
+
+Danh sách thông báo chọn nội dung tiếng Việt hoặc tiếng Anh theo ngôn ngữ đã lưu trong cài đặt người dùng. Với thông báo cũ chưa có nội dung dịch riêng, hệ thống thử chuyển một số mẫu quen thuộc sang tiếng Anh; nếu không có mẫu phù hợp thì dùng nội dung sẵn có.
+
+### 76. Cài đặt giao diện sáng/tối và ngôn ngữ được lưu ở đâu?
+
+Ngôn ngữ được lưu ở cài đặt tài khoản trên backend và trong `localStorage` để giao diện áp dụng ngay. Giao diện sáng/tối được lưu trong `localStorage` của trình duyệt, không nằm trong cài đặt đồng bộ trên backend.
+
+### 77. Có thể cập nhật hồ sơ và đổi mật khẩu như thế nào?
+
+Trang **Profile/Hồ sơ** cho phép sửa tên và email, tải ảnh đại diện lên, hoặc đổi mật khẩu. Khi đổi mật khẩu phải nhập đúng mật khẩu hiện tại; mật khẩu mới cần ít nhất sáu ký tự. Giao diện chỉ nhận ảnh đại diện có định dạng ảnh và kích thước không quá 10 MB.
+
+## Tài liệu và phiên bản
+
+### 78. Tải phiên bản mới lên có ghi đè tài liệu cũ không?
+
+Không. Mỗi lần tải phiên bản mới, hệ thống tạo một bản ghi phiên bản tiếp theo, lưu tên tệp, người tải lên, thời điểm và ghi chú thay đổi nếu có. Danh sách tài liệu hiển thị phiên bản mới nhất; người dùng có thể mở lịch sử để xem và tải các phiên bản trước.
+
+### 79. Có thể khôi phục một phiên bản tài liệu cũ thành phiên bản hiện tại không?
+
+Hiện có thể xem và tải xuống từng phiên bản, nhưng chưa có thao tác khôi phục phiên bản cũ trực tiếp thành phiên bản hiện tại. Nếu cần tiếp tục dùng nội dung cũ, người dùng có thể tải tệp đó xuống rồi tải lên lại như một phiên bản mới.
+
+### 80. Tôi có thể lọc lịch sử hoạt động của dự án không?
+
+Có. Project Activity hỗ trợ phân trang và lọc theo loại hành động; mặc định mỗi trang lấy tối đa 10 hoạt động và backend giới hạn kích thước trang ở 50. Người xem phải là thành viên của dự án.

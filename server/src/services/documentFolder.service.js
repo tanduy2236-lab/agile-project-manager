@@ -21,7 +21,7 @@ export const createFolder = async (
     userId,
     name
 ) => {
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         Number(projectId),
         Number(userId),
         ["OWNER", "ADMIN"]
@@ -52,7 +52,7 @@ export const updateFolder = async (
         throw new Error("Folder not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         folder.projectId,
         Number(userId),
         ["OWNER", "ADMIN"]
@@ -83,7 +83,7 @@ export const deleteFolder = async (
         throw new Error("Folder not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         folder.projectId,
         Number(userId),
         ["OWNER", "ADMIN"]

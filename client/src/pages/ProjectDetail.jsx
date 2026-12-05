@@ -1,8 +1,9 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getProjectById } from "../api/project.api";
+import { getProjectById, reopenProject } from "../api/project.api";
 import {getTranslations,getSavedLanguage} from "../utils/language";
 import ActivityTimeline from "../components/project/ActivityTimeline";
+import ReopenProjectModal from "../components/project/ReopenProjectModal";
 
 const ProjectDetail = () => {
     const { id } = useParams();
@@ -12,6 +13,8 @@ const ProjectDetail = () => {
     const t = getTranslations(language);
 
     const [project, setProject] = useState(null);
+    const [showReopenModal, setShowReopenModal] = useState(false);
+    const [isReopening, setIsReopening] = useState(false);
 
     useEffect(() => {
         const loadProject = async () => {
@@ -95,10 +98,43 @@ const ProjectDetail = () => {
     const deliveryProgress = totalTasks
         ? Math.round((completedTasks / totalTasks) * 100)
         : 0;
+    const canReopen =
+        project.status === "COMPLETED" &&
+        project.members?.[0]?.role === "OWNER";
+    const confirmReopen = async () => {
+        try {
+            setIsReopening(true);
+            await reopenProject(project.id);
+            const updatedProject = await getProjectById(project.id);
+            setProject(updatedProject);
+            setShowReopenModal(false);
+        } catch (error) {
+            console.error("Failed to reopen project:", error);
+        } finally {
+            setIsReopening(false);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
             <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
+                {project.status === "COMPLETED" && (
+                    <section
+                        role="status"
+                        className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <p className="text-sm">{t.projects.readOnlyNotice}</p>
+                        {canReopen && (
+                            <button
+                                type="button"
+                                onClick={() => setShowReopenModal(true)}
+                                className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                            >
+                                {t.projects.reopenProject}
+                            </button>
+                        )}
+                    </section>
+                )}
                 <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-white/80 shadow-[0_20px_45px_rgba(15,23,42,0.08)] backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/80">
                     <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 p-6 sm:p-8 lg:p-10">
                         <div className="flex flex-col gap-6">
@@ -279,6 +315,17 @@ const ProjectDetail = () => {
                     translations={t.projectActivity}
                 />
             </main>
+            <ReopenProjectModal
+                isOpen={showReopenModal}
+                project={project}
+                loading={isReopening}
+                onCancel={() => {
+                    if (!isReopening) {
+                        setShowReopenModal(false);
+                    }
+                }}
+                onConfirm={confirmReopen}
+            />
         </div>
     );
 };

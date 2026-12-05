@@ -1,7 +1,7 @@
 
 import * as taskDependencyService from "../services/taskDependency.service.js";
 
-export const getTaskDependencies = async (req, res, next) => {
+export const getTaskDependencies = async (req, res) => {
     try {
         const { id } = req.params;
         const userId = req.user.userId;
@@ -16,11 +16,14 @@ export const getTaskDependencies = async (req, res, next) => {
             ...result,
         });
     } catch (error) {
-        next(error);
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.message,
+        });
     }
 };
 
-export const createTaskDependency = async (req, res, next) => {
+export const createTaskDependency = async (req, res) => {
     try {
         const { id } = req.params;
         const { dependsOnTaskId } = req.body;
@@ -38,11 +41,14 @@ export const createTaskDependency = async (req, res, next) => {
             ...result,
         });
     } catch (error) {
-        next(error);
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.message,
+        });
     }
 };
 
-export const deleteTaskDependency = async (req, res, next) => {
+export const deleteTaskDependency = async (req, res) => {
     try {
         const { id, dependencyId } = req.params;
         const userId = req.user.userId;
@@ -59,6 +65,9 @@ export const deleteTaskDependency = async (req, res, next) => {
             ...result,
         });
     } catch (error) {
-        next(error);
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.message,
+        });
     }
 };

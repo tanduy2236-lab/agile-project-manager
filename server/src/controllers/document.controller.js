@@ -32,7 +32,7 @@ export const getDocumentsController = async (req, res) => {
         );
         console.error(error);
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message: error.message || "Failed to load documents",
         });
     }
@@ -59,7 +59,7 @@ export const getDocumentController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message: error.message || "Failed to load document",
         });
     }
@@ -108,7 +108,7 @@ export const createDocumentController = async (req, res) => {
         );
         console.error(error);
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to create document",
@@ -139,7 +139,7 @@ export const updateDocumentController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to update document",
@@ -195,7 +195,7 @@ export const createDocumentVersionController = async (req,res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to create document version",
@@ -229,7 +229,7 @@ export const getDocumentVersionsController = async (req,res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to load document versions",
@@ -264,7 +264,7 @@ export const deleteDocumentController = async (req,res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to delete docuAment",
@@ -297,7 +297,7 @@ export const downloadDocumentVersionController = async (req, res) => {
             error
         );
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to download document",
@@ -374,7 +374,7 @@ export const moveDocumentController = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        res.status(error.status || 500).json({
             message:
                 error.message ||
                 "Failed to move document",

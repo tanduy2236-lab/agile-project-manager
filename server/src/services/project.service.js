@@ -53,6 +53,14 @@ export const updateProject = async (id, data, userId) => {
         throw new Error("Only the project owner can update the project.");
     }
 
+    if (project.status === "COMPLETED") {
+        const error = new Error(
+            "Project is completed. Reopen it before making changes."
+        );
+        error.status = 409;
+        throw error;
+    }
+
     const { name, description } = data;
 
     if (!name || !name.trim()) {
@@ -169,4 +177,43 @@ export const completeProject = async (id, userId) => {
     });
 
     return completedProject;
+};
+
+export const reopenProject = async (id, userId) => {
+    const project = await projectRepository.findProjectById(
+        id,
+        userId
+    );
+
+    if (!project) {
+        throw new Error("Project not found or access denied.");
+    }
+
+    if (project.members?.[0]?.role !== "OWNER") {
+        const error = new Error(
+            "Only the project owner can reopen the project."
+        );
+        error.status = 403;
+        throw error;
+    }
+
+    if (project.status !== "COMPLETED") {
+        const error = new Error("Project is not completed.");
+        error.status = 409;
+        throw error;
+    }
+
+    const reopenedProject = await projectRepository.reopenProject(id);
+
+    await safeRecordActivity({
+        projectId: reopenedProject.id,
+        userId,
+        action: "PROJECT_REOPENED",
+        description: `đã mở lại dự án "${reopenedProject.name}"`,
+        metadata: {
+            projectName: reopenedProject.name,
+        },
+    });
+
+    return reopenedProject;
 };

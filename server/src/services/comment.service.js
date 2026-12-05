@@ -21,7 +21,7 @@ export const createTaskComment = async (taskId, userId, content) => {
     const taskIdNumber = Number(taskId);
     const userIdNumber = Number(userId);
 
-    const { task } = await projectMemberService.requireTaskRole(
+    const { task } = await projectMemberService.requireTaskEditableRole(
         taskIdNumber,
         userIdNumber,
         PROJECT_ROLES
@@ -55,14 +55,16 @@ export const updateTaskComment = async (commentId,userId,content) => {
         throw new Error("Comment not found.");
     }
 
-    await projectMemberService.requireTaskRole(
+    await projectMemberService.requireTaskEditableRole(
         comment.taskId,
         userId,
         PROJECT_ROLES
     );
 
     if (comment.userId !== Number(userId)) {
-        throw new Error("You can only edit your own comment.");
+        const error = new Error("You can only edit your own comment.");
+        error.status = 403;
+        throw error;
     }
 
     if (!content?.trim()) {
@@ -81,14 +83,16 @@ export const deleteTaskComment = async (commentId, userId) => {
         throw new Error("Comment not found.");
     }
 
-    await projectMemberService.requireTaskRole(
+    await projectMemberService.requireTaskEditableRole(
         comment.taskId,
         userId,
         PROJECT_ROLES
     );
 
     if (comment.userId !== Number(userId)) {
-        throw new Error("You can only delete your own comment.");
+        const error = new Error("You can only delete your own comment.");
+        error.status = 403;
+        throw error;
     }
 
     await commentRepository.deleteComment(commentId);

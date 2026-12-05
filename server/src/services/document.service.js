@@ -40,7 +40,7 @@ export const createDocument = async ({
     changeNote,
     folderId,
 }) => {
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         Number(projectId),
         Number(userId),
         ["OWNER", "ADMIN", "MEMBER"]
@@ -119,7 +119,7 @@ export const updateDocument = async (documentId,userId,data) => {
         throw new Error("Document not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         document.projectId,
         Number(userId),
         ["OWNER", "ADMIN", "MEMBER"]
@@ -155,7 +155,7 @@ export const createDocumentVersion = async ({
         throw new Error("Document not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         document.projectId,
         Number(userId),
         ["OWNER", "ADMIN", "MEMBER"]
@@ -243,7 +243,7 @@ export const deleteDocument = async (documentId,userId) => {
         throw new Error("Document not found.");
     }
 
-    await projectMemberService.requireRole(
+    await projectMemberService.requireProjectEditableRole(
         document.projectId,
         Number(userId),
         ["OWNER", "ADMIN"]
@@ -312,6 +312,9 @@ export const moveDocument = async ({
             "You do not have permission to perform this action."
         );
     }
+    await projectMemberService.requireProjectActive(
+        document.projectId
+    );
     if (folderId !== null) {
         const folder = await prisma.documentFolder.findUnique({
             where: {
