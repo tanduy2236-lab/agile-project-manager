@@ -373,3 +373,141 @@ Có. Project Activity hỗ trợ phân trang và lọc theo loại hành động
 JWT được tạo khi đăng nhập thành công, với thông tin định danh `userId` và được ký bằng `JWT_SECRET`. Thời hạn token được cấu hình bằng biến môi trường `JWT_EXPIRATION`; trong cấu hình hiện tại là `7d`, tương ứng token hết hạn sau 7 ngày kể từ thời điểm phát hành. Frontend lưu token với khóa `accessToken` trong `localStorage` và gửi token qua header `Authorization: Bearer ...` cho API.
 
 Khi API nhận token hết hạn, sai chữ ký hoặc sai định dạng, backend xác thực bằng `jwt.verify` và trả HTTP 401. Phiên bản hiện tại chưa có refresh token hoặc cơ chế tự gia hạn: người dùng cần đăng nhập lại để nhận JWT mới. Nếu đăng xuất bằng `clearAuth`, hệ thống xóa `accessToken` và thông tin người dùng khỏi `localStorage`; trang Cài đặt hiện vẫn cần kiểm tra để dùng cùng luồng đăng xuất thống nhất.
+
+## Cấu trúc thư mục của phần Client
+
+### 82. Thư mục `client` có vai trò gì trong dự án?
+
+Thư mục `client` chứa toàn bộ ứng dụng giao diện React được chạy bằng Vite. Đây là nơi triển khai các trang, component, route, gọi API, quản lý trạng thái giao diện, bản dịch và các tiện ích phía trình duyệt. Các cấu hình quan trọng gồm `package.json`, `vite.config.js`, `tailwind.config.js`, `eslint.config.js`, `index.html` và thư mục `public`, `src`.
+
+### 83. `public` trong `client` dùng để làm gì?
+
+Thư mục `public` chứa các tài nguyên tĩnh có thể được truy cập trực tiếp bởi ứng dụng, hiện gồm favicon và biểu tượng SVG. Khác với thư mục `src/assets`, tài nguyên trong `public` không đi qua xử lý import của mã nguồn React mà được Vite phục vụ như tài nguyên tĩnh.
+
+### 84. Luồng khởi chạy của ứng dụng React nằm ở đâu?
+
+Điểm khởi động là `client/src/main.jsx`. Tệp này khởi tạo React 19 bằng `createRoot`, nạp `index.css`, áp dụng theme và ngôn ngữ đã lưu, sau đó render component `App` trong `StrictMode`. Component `App.jsx` chỉ trả về `AppRoutes`, nơi cấu hình điều hướng của toàn bộ ứng dụng.
+
+### 85. Thư mục `src/pages` chứa những gì?
+
+`src/pages` chứa các trang màn hình cấp cao tương ứng với các tuyến đường của ứng dụng. Các tệp nổi bật gồm `Dashboard.jsx`, `ProjectPage.jsx`, `ProjectDetail.jsx`, `ScrumBoardPage.jsx`, `BacklogPage.jsx`, `SprintPage.jsx`, `DocumentsPage.jsx`, `Notifications.jsx`, `ProfilePage.jsx`, `SettingsPage.jsx`, `Login.jsx` và `Register.jsx`. Mỗi trang có thể ghép nhiều component nhỏ và gọi API để hoàn thành một luồng nghiệp vụ.
+
+### 86. Khi nào code nên được đặt trong `src/components`?
+
+`src/components` dùng cho các component giao diện có thể tái sử dụng hoặc phục vụ một khu vực nghiệp vụ cụ thể. Thư mục gốc chứa các modal chung, `ProtectedRoute`, biểu đồ và vùng thông báo. Các thư mục con nhóm component theo chức năng như `project`, `project-member`, `backlog`, `scrum-board`, `sprint` và `documents`, giúp giữ mã giao diện gọn và dễ theo dõi.
+
+### 87. `src/api` khác `src/services` như thế nào?
+
+`src/api` chứa các module gọi backend theo từng miền dữ liệu, ví dụ `auth.api.js`, `project.api.js`, `task.api.js`, `document.api.js` và `notification.api.js`. Tệp `api/axios.js` tạo Axios instance chung, cấu hình `VITE_API_URL` và tự động thêm `Authorization: Bearer ...` từ `localStorage`.
+
+`src/services/auth.service.js` cung cấp một lớp mỏng cho đăng ký và đăng nhập; ví dụ hiện tại nó gọi API thông qua Axios instance chung thay vì truy cập trực tiếp Axios trong từng component.
+
+### 88. `src/routes` và `src/layouts` chịu trách nhiệm gì?
+
+`src/routes/AppRoutes.jsx` định nghĩa các tuyến đường bằng React Router. Nó chia route công khai cho đăng nhập/đăng ký và route được bảo vệ cho Dashboard, dự án, Backlog, Sprint, Scrum Board, thành viên, tài liệu, thông báo, hồ sơ, cài đặt và Workflow.
+
+`src/layouts/AuthLayout.jsx` bố trí trang xác thực; `AppLayout.jsx` cung cấp sidebar hoặc thanh điều hướng, vùng nội dung dùng `Outlet` và nút đăng xuất cho khu vực sau đăng nhập.
+
+### 89. `ProtectedRoute` và `GuestRoute` được đặt ở đâu và hoạt động ra sao?
+
+Hai guard này nằm trong `src/components`. `ProtectedRoute.jsx` kiểm tra JWT bằng hàm `isAuthenticated` trong `src/utils/auth.js`; nếu chưa đăng nhập thì chuyển về `/login`. `GuestRoute.jsx` làm ngược lại: nếu đã đăng nhập thì chuyển người dùng về Dashboard để tránh quay lại trang đăng nhập hay đăng ký.
+
+### 90. `src/hooks` dùng để chứa loại logic nào?
+
+`src/hooks` chứa React hooks tùy chỉnh cho trạng thái và thao tác phức tạp. Hiện có `useDocuments.js` để tải, tạo, sửa, xóa tài liệu và quản lý phiên bản, cùng `useDocumentFolders.js` để tải, tạo, sửa và xóa thư mục tài liệu. Các hook giúp component trang tập trung vào hiển thị thay vì lặp lại toàn bộ logic gọi API.
+
+### 91. `src/utils` có trách nhiệm gì?
+
+`src/utils` chứa các hàm tiện ích dùng chung trong client. Các tệp hiện có hỗ trợ xác thực local (`auth.js`), xử lý ngày (`date.js`), hạn Task (`deadline.js`), ngôn ngữ (`language.js`) và theme sáng/tối (`theme.js`). Các tệp `.test.js` đi kèm kiểm thử cho một số logic tính toán và định dạng.
+
+### 92. `src/locales` dùng để làm gì?
+
+`src/locales/vi.js` và `src/locales/en.js` lưu nội dung dịch tiếng Việt và tiếng Anh. Các từ khóa này dùng cho cài đặt, xác thực, chi tiết Task và các phần giao diện khác; lựa chọn ngôn ngữ được lưu ở phía trình duyệt bởi tiện ích trong `src/utils/language.js`.
+
+### 93. `src/assets` chứa những tài nguyên nào?
+
+`src/assets` chứa tài nguyên được mã nguồn import trực tiếp, hiện gồm hình minh họa `hero.png` cùng các SVG mẫu của Vite/React. Tài nguyên hình ảnh, CSS hoặc font được dùng qua import trong component nên thường được quản lý ở đây thay vì đặt trong `public`.
+
+### 94. Khi thêm một màn hình mới, cần thay đổi những thư mục nào trong `client`?
+
+Thông thường cần tạo hoặc cập nhật component trang trong `src/pages`, component dùng chung hoặc theo miền trong `src/components`, route trong `src/routes/AppRoutes.jsx`, layout khi cần thay bố cục chung, và module API trong `src/api` nếu màn hình gọi backend mới. Có thể bổ sung hook, utility, bản dịch và tài nguyên tương ứng. Sau đó nên chạy kiểm thử/lint và build để kiểm tra import và kiểu hiển thị.
+
+## Luồng xử lý khi người dùng thực hiện một thao tác
+
+### 95. Khi người dùng thao tác trên giao diện, dữ liệu đi qua những bước nào?
+
+Luồng tổng quát gồm: người dùng kích hoạt sự kiện trên component React, component hoặc custom hook xử lý dữ liệu đầu vào, module trong `src/api` gọi REST API qua Axios, backend xác thực và kiểm tra quyền, controller chuyển nghiệp vụ cho service, service thực hiện truy vấn qua repository/Prisma và trả kết quả. Frontend nhận phản hồi để cập nhật state hoặc tải lại dữ liệu, sau đó hiển thị modal, thông báo, lỗi hoặc trang mới tương ứng.
+
+### 96. Luồng đăng nhập được xử lý như thế nào?
+
+Khi người dùng gửi form, `Login.jsx` kiểm tra email và mật khẩu ở client. Nếu hợp lệ, `login` trong `src/api/auth.api.js` gửi `POST /api/auth/login`. Backend xác thực dữ liệu, tìm người dùng, đối chiếu bcrypt và tạo JWT. Khi thành công, frontend lưu `accessToken` cùng thông tin người dùng trong `localStorage`, hiện modal thông báo và chuyển đến trang trước đó hoặc Dashboard. Nếu thông tin sai, frontend đọc phản hồi lỗi và hiển thị thông báo ngay trên form.
+
+### 97. Luồng tạo Task diễn ra ra sao?
+
+Người dùng mở modal tạo Task trong cột Scrum Board. Component `TaskFormModal` tải danh sách thành viên, kiểm tra tiêu đề bắt buộc ở client, chuẩn hóa dữ liệu như người được giao và hạn hoàn thành rồi gọi `createTask` trong `src/api/task.api.js`. Request `POST /api/tasks` đi kèm JWT và nội dung Task.
+
+Backend xác thực token, kiểm tra thành viên dự án và dữ liệu nghiệp vụ, sau đó service tạo Task bằng Prisma. Thành công thì frontend gọi `onSuccess`, tải lại Board và đóng modal. Nếu lỗi, component giữ modal mở và hiển thị thông báo lấy từ phản hồi backend.
+
+### 98. Luồng xem hoặc tải dữ liệu Board được thực hiện thế nào?
+
+Khi mở trang Scrum Board, `ScrumBoardPage` render component `Board`, component lấy `projectId` từ route rồi gọi `getBoard`. Axios gửi `GET /projects/:projectId/board` kèm bearer token. Backend xác thực người dùng và yêu cầu vai trò thành viên dự án, sau đó repository truy vấn cột và Task.
+
+`Board` nhận danh sách cột, lưu trong state `columns`, chuyển đổi dữ liệu người được giao cho bộ lọc và kết thúc trạng thái loading. Từ state này, giao diện hiển thị cột, Task và các nút thao tác phù hợp.
+
+### 99. Khi người dùng tải lên tài liệu, luồng xử lý ra sao?
+
+Người dùng nhập tên tài liệu, chọn tệp và mở thao tác tải lên trong `DocumentsPage`. Custom hook `useDocuments` kiểm tra tên và tệp ở client, gọi module `document.api.js` và gửi dữ liệu dạng `FormData`.
+
+Backend kiểm tra xác thực, quyền thành viên dự án và dữ liệu multipart upload, lưu tệp và bản ghi tài liệu hoặc phiên bản mới. Sau khi thành công, hook gọi lại `loadDocuments` để làm mới danh sách. Trạng thái `submitting` điều khiển trạng thái đang xử lý và khóa thao tác lặp lại.
+
+### 100. Khi người dùng di chuyển Task trên Board, frontend xử lý thế nào?
+
+Với `dnd-kit`, `Board` nhận sự kiện kéo-thả từ `DndContext`, xác định Task, cột nguồn, cột đích và vị trí mới. Component có thể cập nhật state Board trước để giao diện phản hồi nhanh, sau đó gọi `moveTask` bằng `PATCH /tasks/:id/move` kèm `columnId`, `position` và `version`.
+
+Backend kiểm tra phiên bản và quyền, cập nhật Task trong cơ sở dữ liệu, phát sự kiện Socket.IO `task:moved` đến các thành viên dự án và trả Task đã cập nhật. Frontend sau thao tác tải lại Board để đồng nhất dữ liệu; nếu lỗi thì hiển thị thông báo và tải lại Board để loại bỏ trạng thái hiển thị chưa được lưu.
+
+### 101. Tại sao sửa Task có thể báo lỗi “Task đã thay đổi”?
+
+Task có trường `version` để phát hiện chỉnh sửa đồng thời. Khi mở form sửa, frontend giữ số version của dữ liệu hiện tại và gửi version trong request cập nhật.
+
+Nếu người khác đã cập nhật Task trước, backend trả lỗi HTTP 409 cùng mã `TASK_VERSION_CONFLICT`. `TaskFormModal` bắt lỗi này, giữ modal mở và yêu cầu người dùng tải lại dữ liệu thay vì ghi đè thay đổi của người khác.
+
+### 102. Khi API trả về lỗi 401, 403 hoặc 409, giao diện xử lý thế nào?
+
+HTTP 401 cho biết token thiếu, sai hoặc hết hạn. Người dùng thường cần đăng nhập lại. HTTP 403 cho biết đã xác thực nhưng không có quyền hoặc không phải thành viên dự án. HTTP 409 thường phản ánh xung đột dữ liệu, ví dụ Task version đã thay đổi.
+
+Các component thường dùng `error.response.status`, `error.response.data.message` hoặc `error.response.data.code` để hiển thị modal thông báo và dừng luồng thành công. Không nên chỉ hiển thị thông báo chung nếu có thể phân biệt đúng nguyên nhân.
+
+### 103. Trạng thái loading và thành công được quản lý như thế nào?
+
+Trang hoặc hook lưu trạng thái bằng React state như `loading`, `submitting`, `loadingFolders` hoặc `creatingColumn`. Trạng thái này thường được bật trước khi gọi API, tắt trong `finally` sau khi hoàn tất, đồng thời vô hiệu hóa nút hoặc hiển thị loading để tránh thao tác lặp.
+
+Sau khi mutation thành công, ứng dụng thường gọi hàm `onSuccess`, đóng modal, cập nhật state hiện tại hoặc gọi lại API danh sách/chi tiết để lấy dữ liệu mới từ backend.
+
+### 104. Thay đổi của người dùng khác được cập nhật trên Board bằng cơ chế nào?
+
+Frontend mở kết nối Socket.IO sau khi truy cập Board, gửi token để xác thực và tham gia phòng `project:<projectId>`. Khi backend di chuyển Task, server phát `task:moved` tới phòng dự án.
+
+Các client trong dự án nhận sự kiện trong `Board`, lọc theo `projectId`, chờ ngắn để gom cập nhật và gọi `loadBoard` để nạp trạng thái mới. Khi thành công, luồng không chỉ thay đổi một nơi trên máy người thao tác mà còn đồng bộ cho thành viên đang mở cùng dự án.
+
+### 105. Luồng điều hướng sau khi thực hiện thao tác hoạt động ra sao?
+
+React Router điều hướng bằng thẻ `<Link>` hoặc hàm `navigate`. Một thao tác không nhất thiết chuyển trang; các modal tạo/sửa thường gọi API rồi cập nhật dữ liệu tại chỗ. Khi chuyển trang, `AppLayout` giữ layout chung, `useParams` lấy `projectId` và `Outlet` render trang con tương ứng.
+
+`ProtectedRoute` bảo vệ khu vực đăng nhập, còn `GuestRoute` ngăn người đã đăng nhập quay lại trang xác thực. Hai guard dùng trạng thái token trong `localStorage`, nhưng xác thực thực tế vẫn được backend kiểm tra lại qua JWT.
+
+### 106. Luồng đăng xuất có những bước nào?
+
+Khi người dùng bấm Logout, `AppLayout` gọi API `POST /api/auth/logout`, sau đó `clearAuth` xóa `accessToken` và dữ liệu người dùng khỏi `localStorage`. Cuối cùng `navigate("/login")` chuyển sang trang đăng nhập.
+
+Phiên bản backend hiện tại không lưu danh sách token đang hoạt động, nên logout chủ yếu kết thúc phiên ở phía client bằng cách xóa token. Sau khi token bị xóa, các API bắt buộc xác thực sẽ không thể gọi tiếp cho đến khi đăng nhập lại.
+
+### 107. Controller và Service trong backend có tác dụng gì? Có bắt buộc phải có cả hai không?
+
+**Controller** là lớp tiếp nhận request HTTP và tạo response HTTP. Nó đọc dữ liệu từ `req.params`, `req.body` và `req.user`, gọi service nghiệp vụ, sau đó trả JSON cùng HTTP status như `200`, `201`, `400`, `403` hoặc `409`. Controller trong dự án thường xử lý `try/catch` và gọi `res`/`res.json`; nó không nên chứa toàn bộ logic nghiệp vụ phức tạp.
+
+**Service** là lớp xử lý nghiệp vụ của ứng dụng. Nó kiểm tra điều kiện, vai trò, trạng thái dự án, tính toán dữ liệu, điều phối repository/Prisma và gọi các service khác. Ví dụ `project.service.js` kiểm tra Owner và trạng thái dự án trước khi hoàn thành hoặc cập nhật; `task.service.js` kiểm tra quyền thành viên, cột, version và chạy Automation, thông báo hoặc ghi lịch sử.
+
+Hai lớp không phải là công thức bắt buộc cho mọi chương trình. Với API CRUD nhỏ, controller có thể gọi repository trực tiếp mà không cần service. Tuy nhiên, dự án này có quyền vai trò, Task xung đột version, workflow, thông báo, lịch sử và nhiều hoạt động liên quan; vì vậy service giúp tách logic nghiệp vụ khỏi HTTP và controller khỏi truy vấn dữ liệu. Repository tiếp tục tách truy vấn Prisma/lấy dữ liệu, tạo thành luồng: `Route → Middleware → Controller → Service → Repository/Prisma → Database`.
+
+Không nên lược bỏ controller trong kiến trúc REST hiện tại vì route cần một lớp nhận request/response nhất quán. Có thể lược bỏ hoặc gộp service chỉ khi nghiệp vụ thực sự đơn giản, nhưng nếu gộp logic nghiệp vụ vào controller, mã sẽ khó tái sử dụng và khó kiểm thử khi API tăng.
