@@ -2,6 +2,9 @@
 
 Tài liệu này mô tả cách thực hiện kiểm thử thủ công và kiểm thử tự động của hệ thống Agile Project Management.
 
+Xem [Tổng hợp kết quả kiểm thử thực tế](test-results.md) để biết kết quả của lần chạy kiểm thử gần nhất.
+
+
 ## 1. Phương pháp kiểm thử
 
 Áp dụng kiểm thử chức năng theo phương pháp hộp đen:
@@ -34,21 +37,21 @@ npx playwright install chromium
 
 | ID | Chức năng và thao tác | Kết quả mong đợi |
 | --- | --- | --- |
-| TC01 | Đăng ký bằng họ tên, email chưa tồn tại và mật khẩu hợp lệ | Tạo tài khoản và hiển thị thông báo đăng ký thành công |
-| TC02 | Đăng ký bằng email đã tồn tại | Từ chối đăng ký và hiển thị thông báo email đã tồn tại |
-| TC03 | Đăng nhập bằng email và mật khẩu đúng | Đăng nhập thành công và chuyển đến Dashboard |
-| TC04 | Đăng nhập bằng mật khẩu sai | Từ chối đăng nhập và giữ người dùng ở trang đăng nhập |
-| TC05 | Tạo Project mới với tên và mô tả | Project xuất hiện trong danh sách và trên Dashboard |
-| TC06 | Thêm thành viên vào Project | Thành viên xuất hiện trong danh sách và xem được Project |
-| TC07 | Member thực hiện thao tác chỉ dành cho Owner hoặc Admin | Hệ thống từ chối thao tác hoặc ẩn chức năng |
-| TC08 | Tạo User Story với tên, mô tả và mức ưu tiên | User Story xuất hiện trong Product Backlog |
-| TC09 | Chọn Add to Sprint cho một User Story | User Story rời Backlog và xuất hiện trong Sprint ở cột To Do |
-| TC10 | Kéo thả Task sang cột khác rồi tải lại trang | Task ở cột đích và trạng thái được giữ sau khi tải lại |
-| TC11 | Tải tài liệu, sau đó tải phiên bản mới kèm ghi chú | Tài liệu hiển thị phiên bản mới và ghi chú thay đổi |
-| TC12 | Chuyển Task sang Done và mở Burndown Chart | Completed tăng, Remaining giảm và biểu đồ được cập nhật |
-| TC13 | Giao Task cho thành viên và mở Notifications bằng tài khoản đó | Tài khoản nhận được thông báo giao Task |
-| TC14 | Mở trực tiếp trang Project khi chưa đăng nhập | Chuyển về trang đăng nhập và không hiển thị dữ liệu Project |
-| TC15 | Gọi API cần đăng nhập mà không kèm token | API trả về mã trạng thái 401 và không trả về dữ liệu |
+| MTC01 | Đăng ký bằng họ tên, email chưa tồn tại và mật khẩu hợp lệ | Tạo tài khoản và hiển thị thông báo đăng ký thành công |
+| MTC02 | Đăng ký bằng email đã tồn tại | Từ chối đăng ký và hiển thị thông báo email đã tồn tại |
+| MTC03 | Đăng nhập bằng email và mật khẩu đúng | Đăng nhập thành công và chuyển đến Dashboard |
+| MTC04 | Đăng nhập bằng mật khẩu sai | Từ chối đăng nhập và giữ người dùng ở trang đăng nhập |
+| MTC05 | Tạo Project mới với tên và mô tả | Project xuất hiện trong danh sách và trên Dashboard |
+| MTC06 | Thêm thành viên vào Project | Thành viên xuất hiện trong danh sách và xem được Project |
+| MTC07 | Member thực hiện thao tác chỉ dành cho Owner hoặc Admin | Hệ thống từ chối thao tác hoặc ẩn chức năng |
+| MTC08 | Tạo User Story với tên, mô tả và mức ưu tiên | User Story xuất hiện trong Product Backlog |
+| MTC09 | Chọn Add to Sprint cho một User Story | User Story rời Backlog và xuất hiện trong Sprint ở cột To Do |
+| MTC10 | Kéo thả Task sang cột khác rồi tải lại trang | Task ở cột đích và trạng thái được giữ sau khi tải lại |
+| MTC11 | Tải tài liệu, sau đó tải phiên bản mới kèm ghi chú | Tài liệu hiển thị phiên bản mới và ghi chú thay đổi |
+| MTC12 | Chuyển Task sang Done và mở Burndown Chart | Completed tăng, Remaining giảm và biểu đồ được cập nhật |
+| MTC13 | Giao Task cho thành viên và mở Notifications bằng tài khoản đó | Tài khoản nhận được thông báo giao Task |
+| MTC14 | Mở trực tiếp trang Project khi chưa đăng nhập | Chuyển về trang đăng nhập và không hiển thị dữ liệu Project |
+| MTC15 | Gọi API cần đăng nhập mà không kèm token | API trả về mã trạng thái 401 và không trả về dữ liệu |
 
 ## 4. Kiểm thử tự động bằng Playwright
 
@@ -91,7 +94,7 @@ npx playwright test tests/security.spec.js
 
 ```bash
 npx playwright test -g "Đăng nhập"
-npx playwright test -g "TC14"
+npx playwright test -g "ATC14"
 npx playwright test -g "Scrum Board"
 ```
 
@@ -107,40 +110,40 @@ npx playwright test --last-failed
 
 | Nhóm manual | Mã manual | Mã automation tương ứng | File automation |
 | --- | --- | --- | --- |
-| Đăng ký tài khoản | TC01 | TC01 | `auth.spec.js` |
-| Đăng ký bằng email trùng | TC02 | TC02 | `auth.spec.js` |
-| Đăng nhập hợp lệ | TC03 | TC03 | `auth.spec.js` |
-| Đăng nhập sai mật khẩu | TC04 | TC04 | `auth.spec.js` |
-| Tạo Project | TC05 | TC05 - tạo Project thành công | `project.spec.js` |
-| Thêm thành viên | TC06 | TC27 kiểm tra mất quyền thành viên | `authorization.spec.js` |
-| Member vượt quyền | TC07 | TC22 (MEMBER xóa Task), TC23 (ADMIN thao tác của OWNER) | `authorization.spec.js` |
-| Tạo User Story | TC08 | Không có test UI riêng; backlog được tạo trong TC24 và TC26 | `authorization.spec.js` |
-| Thêm User Story vào Sprint | TC09 | TC24 (thêm và hoàn thành Sprint), TC26 (cross-project) | `authorization.spec.js` |
-| Kéo thả Task trên Scrum Board | TC10 | TC10 - tạo, di chuyển và xóa Task | `scrum-board.spec.js` |
-| Quản lý tài liệu | TC11 | TC32 - upload định dạng/dung lượng không hỗ trợ | `security.spec.js` |
-| Burndown Chart | TC12 | Chưa có test Playwright riêng | — |
-| Notification | TC13 | Chưa có test Playwright riêng | — |
-| Truy cập trang Project khi chưa đăng nhập | TC14 | TC14 | `security.spec.js` |
-| Gọi API không có token | TC15 | TC15 | `security.spec.js` |
+| Đăng ký tài khoản | MTC01 | ATC01 | `auth.spec.js` |
+| Đăng ký bằng email trùng | MTC02 | ATC02 | `auth.spec.js` |
+| Đăng nhập hợp lệ | MTC03 | ATC03 | `auth.spec.js` |
+| Đăng nhập sai mật khẩu | MTC04 | ATC04 | `auth.spec.js` |
+| Tạo Project | MTC05 | ATC05 | `project.spec.js` |
+| Thêm thành viên | MTC06 | ATC27 | `authorization.spec.js` |
+| Member vượt quyền | MTC07 | ATC22, ATC23 | `authorization.spec.js` |
+| Tạo User Story | MTC08 | ATC24, ATC26 | `authorization.spec.js` |
+| Thêm User Story vào Sprint | MTC09 | ATC24, ATC26 | `authorization.spec.js` |
+| Kéo thả Task trên Scrum Board | MTC10 | ATC10 | `scrum-board.spec.js` |
+| Quản lý tài liệu | MTC11 | ATC32 | `security.spec.js` |
+| Burndown Chart | MTC12 | Chưa có test Playwright riêng | — |
+| Notification | MTC13 | Chưa có test Playwright riêng | — |
+| Truy cập trang Project khi chưa đăng nhập | MTC14 | ATC14 | `security.spec.js` |
+| Gọi API không có token | MTC15 | ATC15 | `security.spec.js` |
 
 Các mã automation bổ sung trong `authorization.spec.js`:
 
-- TC20: tài khoản không thuộc Project truy cập trực tiếp URL.
-- TC21: lấy Project của người khác bằng token hợp lệ.
-- TC22: MEMBER gọi API xóa Task.
-- TC23: ADMIN thực hiện thao tác chỉ dành cho OWNER.
-- TC24: hoàn thành Sprint khi còn Task chưa hoàn thành.
-- TC25: cập nhật Task đồng thời cùng phiên bản dữ liệu.
-- TC26: thêm User Story vào Sprint thuộc Project khác.
-- TC27: truy cập API sau khi mất quyền thành viên.
-- TC28: tạo Task với Column thuộc Project khác.
+- ATC20: tài khoản không thuộc Project truy cập trực tiếp URL.
+- ATC21: lấy Project của người khác bằng token hợp lệ.
+- ATC22: MEMBER gọi API xóa Task.
+- ATC23: ADMIN thực hiện thao tác chỉ dành cho OWNER.
+- ATC24: hoàn thành Sprint khi còn Task chưa hoàn thành.
+- ATC25: cập nhật Task đồng thời cùng phiên bản dữ liệu.
+- ATC26: thêm User Story vào Sprint thuộc Project khác.
+- ATC27: truy cập API sau khi mất quyền thành viên.
+- ATC28: tạo Task với Column thuộc Project khác.
 
 Các test automation bổ sung không trùng với bảng test case manual gồm:
 
-- `auth.spec.js`: TC16 đến TC19 cho email không tồn tại, đăng xuất, token hết hạn và token sai định dạng.
-- `security.spec.js`: TC29 đến TC32 cho URL 404, mất/khôi phục Internet và upload tài liệu.
-- `project-completion.spec.js`: TC33 cho Project hoàn thành ở chế độ chỉ đọc và mở lại.
-- `project.spec.js`: TC34 cho validation tên Project để trống.
+- `auth.spec.js`: ATC16 đến ATC19 cho email không tồn tại, đăng xuất, token hết hạn và token sai định dạng.
+- `security.spec.js`: ATC29 đến ATC32 cho URL 404, mất/khôi phục Internet và upload tài liệu.
+- `project-completion.spec.js`: ATC33 cho Project hoàn thành ở chế độ chỉ đọc và mở lại.
+- `project.spec.js`: ATC34 cho validation tên Project để trống.
 
 ## 6. Minh chứng và kết quả
 

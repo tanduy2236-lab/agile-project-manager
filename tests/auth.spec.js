@@ -34,7 +34,7 @@ const createExpiredAccessToken = (userId) => {
 };
 
 test.describe("Đăng ký và đăng nhập", () => {
-    test("TC01 - Đăng ký tài khoản thành công", async ({ page }, testInfo) => {
+    test("ATC01 - Đăng ký tài khoản thành công", async ({ page }, testInfo) => {
         const testEmail = `playwright${Date.now()}@example.com`;
 
         await page.goto("/register");
@@ -53,7 +53,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await expect(page).toHaveURL(/\/login$/);
     });
 
-    test("TC02 - Không thể đăng ký bằng email đã tồn tại", async ({ page }, testInfo) => {
+    test("ATC02 - Không thể đăng ký bằng email đã tồn tại", async ({ page }, testInfo) => {
         await page.goto("/register");
         await page.getByTestId("register-name").fill("Existing User");
         await page.getByTestId("register-email").fill(process.env.TEST_EMAIL);
@@ -67,7 +67,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await attachScreenshot(page, testInfo, "register-duplicate-email");
     });
 
-    test("TC03 - Đăng nhập thành công và chuyển đến dashboard", async ({ page }, testInfo) => {
+    test("ATC03 - Đăng nhập thành công và chuyển đến dashboard", async ({ page }, testInfo) => {
         await page.goto("/login");
         await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
         await page
@@ -83,7 +83,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await expect(page.getByTestId("dashboard-content")).toBeVisible();
     });
 
-    test("TC04 - Không thể đăng nhập bằng mật khẩu sai", async ({ page }, testInfo) => {
+    test("ATC04 - Không thể đăng nhập bằng mật khẩu sai", async ({ page }, testInfo) => {
         await page.goto("/login");
         await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
         await page
@@ -99,7 +99,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await attachScreenshot(page, testInfo, "login-invalid-password");
     });
 
-    test("TC16 - Không thể đăng nhập bằng email không tồn tại", async ({ page }, testInfo) => {
+    test("ATC16 - Không thể đăng nhập bằng email không tồn tại", async ({ page }, testInfo) => {
         await page.goto("/login");
         await page
             .getByTestId("login-email")
@@ -115,7 +115,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await attachScreenshot(page, testInfo, "login-email-not-found");
     });
    
-    test("TC17 - Đăng xuất và không thể truy cập lại trang cần đăng nhập", async ({ page }, testInfo) => {
+    test("ATC17 - Đăng xuất và không thể truy cập lại trang cần đăng nhập", async ({ page }, testInfo) => {
         // 1. Đăng nhập
         await page.goto("/login");
         await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
@@ -146,7 +146,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         expect(tokenAfter).toBeNull();
 
         // 5. Chụp ảnh minh chứng đăng xuất
-        await attachScreenshot(page, testInfo, "TC17-logout-success");
+        await attachScreenshot(page, testInfo, "ATC17-logout-success");
 
         // 6. Truy cập lại Dashboard
         await page.goto("/dashboard");
@@ -155,10 +155,10 @@ test.describe("Đăng ký và đăng nhập", () => {
         await expect(page).toHaveURL(/\/login/);
 
         // 8. Chụp ảnh minh chứng không thể truy cập Dashboard
-        await attachScreenshot(page, testInfo, "TC17-protected-route");
+        await attachScreenshot(page, testInfo, "ATC17-protected-route");
     });
 
-    test("TC18 - Sử dụng Access Token đã hết hạn để gọi API", async ({ request, page }, testInfo) => {
+    test("ATC18 - Sử dụng Access Token đã hết hạn để gọi API", async ({ request, page }, testInfo) => {
         const loginResponse = await request.post("http://localhost:3000/api/auth/login", {
             data: {
                 email: process.env.TEST_EMAIL,
@@ -188,7 +188,7 @@ test.describe("Đăng ký và đăng nhập", () => {
 
         await page.setContent(`
             <main style="font-family: Arial, sans-serif; padding: 24px">
-                <h1>TC18: Access Token đã hết hạn</h1>
+                <h1>ATC18: Access Token đã hết hạn</h1>
                 <p><strong>Endpoint:</strong> GET /api/auth/me</p>
                 <p><strong>Kết quả:</strong> ${response.status()} Unauthorized</p>
                 <pre style="background:#f4f4f4;padding:16px;border-radius:6px">${JSON.stringify(body, null, 2)}</pre>
@@ -197,7 +197,7 @@ test.describe("Đăng ký và đăng nhập", () => {
         await attachScreenshot(page, testInfo, "expired-access-token");
     });
 
-    test("TC19 - Gửi API với Token không hợp lệ hoặc sai định dạng", async ({ request, page }, testInfo) => {
+    test("ATC19 - Gửi API với Token không hợp lệ hoặc sai định dạng", async ({ request, page }, testInfo) => {
         const invalidFormatResponse = await request.get(
             "http://localhost:3000/api/auth/me",
             {
@@ -232,7 +232,7 @@ test.describe("Đăng ký và đăng nhập", () => {
 
         await page.setContent(`
             <main style="font-family: Arial, sans-serif; padding: 24px">
-                <h1>TC19: Token không hợp lệ hoặc sai định dạng</h1>
+                <h1>ATC19: Token không hợp lệ hoặc sai định dạng</h1>
                 <p><strong>Endpoint:</strong> GET /api/auth/me</p>
                 <h2>Sai định dạng Authorization</h2>
                 <pre style="background:#f4f4f4;padding:16px;border-radius:6px">${JSON.stringify(invalidFormatBody, null, 2)}</pre>

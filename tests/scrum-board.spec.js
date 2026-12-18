@@ -1,7 +1,7 @@
 
 import { test, expect } from "./fixtures.js";
 
-test("TC10 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, testInfo) => {
+test("ATC10 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, testInfo) => {
     test.setTimeout(60000);
     const taskName = `Playwright Test Task ${Date.now()}`;
 
