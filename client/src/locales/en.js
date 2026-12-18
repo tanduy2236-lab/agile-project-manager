@@ -1,4 +1,11 @@
 export default {
+    errorPages: {
+        notFoundTitle: "Page not found",
+        notFoundDescription: "The page you are looking for does not exist or the address has changed.",
+        forbiddenTitle: "Access denied",
+        forbiddenDescription: "You do not have permission to access this page or resource. Please contact an administrator if you believe this is a mistake.",
+        backToDashboard: "Back to Dashboard"
+    },
     settings: {
         title: "Settings",
         description: "Manage your application preferences.",

@@ -5,7 +5,7 @@ const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
 });
 
-// Tự động đính kèm Access Token
+// Tự động gửi Access Token
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("accessToken");
@@ -19,23 +19,80 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Xử lý khi Access Token hết hạn
+// Phát thông báo lỗi kết nối cho toàn ứng dụng
+const notifyConnectionError = (type, message) => {
+    window.dispatchEvent(
+        new CustomEvent("api-connection-error", {
+            detail: { type, message }
+        })
+    );
+};
+
+// Xử lý phản hồi từ Backend
 api.interceptors.response.use(
     (response) => response,
+
     (error) => {
-        const status = error.response?.status;
-        const errorCode = error.response?.data?.code;
+        // 1. Xử lý lỗi không nhận được phản hồi HTTP
+        if (!error.response) {
+            // Bỏ qua request bị hủy
+            if (error.code === "ERR_CANCELED") {
+                return Promise.reject(error);
+            }
 
-        if (status === 401 && errorCode === "TOKEN_EXPIRED") {
+            // Phân biệt mất Internet và Backend không truy cập được
+            if (!navigator.onLine) {
+                error.apiErrorType = "NETWORK_OFFLINE";
+
+                notifyConnectionError(
+                    "NETWORK_OFFLINE",
+                    "Không có kết nối Internet. Vui lòng kiểm tra mạng của bạn."
+                );
+            } else {
+                error.apiErrorType = "BACKEND_UNAVAILABLE";
+
+                notifyConnectionError(
+                    "BACKEND_UNAVAILABLE",
+                    "Không thể kết nối đến máy chủ. Vui lòng thử lại sau."
+                );
+            }
+
+            return Promise.reject(error);
+        }
+
+        // 2. Xử lý khi Access Token hết hạn
+        const status = error.response.status;
+        const errorCode = error.response.data?.code;
+
+        if (
+            status === 401 &&
+            errorCode === "TOKEN_EXPIRED"
+        ) {
             localStorage.removeItem("accessToken");
-
-            // Xóa thông tin user nếu dự án có lưu
             localStorage.removeItem("user");
 
-            // Chỉ chuyển hướng nếu chưa ở trang Login
             if (window.location.pathname !== "/login") {
-                window.location.replace("/login?reason=session-expired");
+                window.location.replace(
+                    "/login?reason=session-expired"
+                );
             }
+        }
+
+        if (
+            status === 403 &&
+            window.location.pathname !== "/403"
+        ) {
+            window.location.replace("/403");
+        }
+
+        // 3. Backend vẫn phản hồi nhưng xảy ra lỗi Server
+        if (status >= 500) {
+            error.apiErrorType = "SERVER_ERROR";
+
+            notifyConnectionError(
+                "SERVER_ERROR",
+                "Máy chủ đang gặp sự cố. Vui lòng thử lại sau."
+            );
         }
 
         return Promise.reject(error);

@@ -3,6 +3,7 @@ import express from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 
 import * as automationController from "../controllers/automation.controller.js";
+import { requireProjectRole } from "../middlewares/projectRole.middleware.js";
 
 const router = express.Router();
 
@@ -11,11 +12,13 @@ router.use(authenticate);
 // Quản lý Automation theo Project
 router.post(
     "/projects/:projectId/automations",
+    requireProjectRole("OWNER", "ADMIN"),
     automationController.createAutomation
 );
 
 router.get(
     "/projects/:projectId/automations",
+    requireProjectRole("OWNER", "ADMIN"),
     automationController.getAutomationsByProject
 );
 

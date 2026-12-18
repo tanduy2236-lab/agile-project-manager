@@ -15,29 +15,34 @@ import {
     deleteTaskDependency,
 } from "../controllers/taskDependency.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { requireProjectRole } from "../middlewares/projectRole.middleware.js";
 
 const router = express.Router();
 router.get(
     "/projects/:projectId/board",
     authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     getBoard
 );
 
 router.post(
     "/projects/:projectId/columns",
     authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     createTaskColumn
 );
 
 router.put(
     "/projects/:projectId/columns/:columnId",
     authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     updateTaskColumn
 );
 
 router.delete(
     "/projects/:projectId/columns/:columnId",
     authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     deleteTaskColumn
 );
 

@@ -187,18 +187,10 @@ const completeSprint = async (sprintId) => {
         },
     });
 
-    for (let index = 0; index < incompleteTasks.length; index++) {
-        await prisma.task.update({
-            where: {
-                id: incompleteTasks[index].id,
-            },
-            data: {
-                columnId: backlogColumn.id,
-                sprintId: null,
-                status: "Todo",
-                position: index,
-            }
-        });
+    if (incompleteTasks.length > 0) {
+        throw new Error(
+            "Cannot complete sprint because it still has unfinished tasks."
+        );
     }
 
     return await prisma.sprint.update({

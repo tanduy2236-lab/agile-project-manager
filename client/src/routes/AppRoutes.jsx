@@ -19,9 +19,14 @@ import SettingsPage from '../pages/SettingsPage';
 import Notifications from '../pages/Notifications';
 import DocumentsPage from '../pages/DocumentsPage';
 import WorkflowAutomationPage from '../pages/WorkflowAutomationPage';
+import NetworkStatus from "../components/NetworkStatus";
+import NotFound from "../pages/NotFound";
+import Forbidden from "../pages/Forbidden";
+import ProjectRoute from "../components/ProjectRoute";
 const AppRoutes = () => {
     return (
         <BrowserRouter>
+            <NetworkStatus />
             <Routes>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route element={<GuestRoute />}>
@@ -35,19 +40,23 @@ const AppRoutes = () => {
                         <Route path="/dashboard" element={<Dashboard/>}/>
                         <Route path="/projects" element={<ProjectPage />} />
                         <Route path="/projects/create" element={<CreateProjectPage />} />
-                        <Route path="/projects/:id" element={<ProjectDetail />}/>
-                        <Route path="/projects/:id/edit" element={<EditProjectPage />}/>
-                        <Route path="/projects/:id/board" element={<ScrumBoardPage />} />
-                        <Route path="/projects/:id/backlog" element={<BacklogPage />} />
-                        <Route path="/projects/:id/sprints" element={<SprintPage />}/>
-                        <Route path="/projects/:id/members" element={<ProjectMembersPage />}/>
+                        <Route element={<ProjectRoute />}>
+                            <Route path="/projects/:id" element={<ProjectDetail />}/>
+                            <Route path="/projects/:id/edit" element={<EditProjectPage />}/>
+                            <Route path="/projects/:id/board" element={<ScrumBoardPage />} />
+                            <Route path="/projects/:id/backlog" element={<BacklogPage />} />
+                            <Route path="/projects/:id/sprints" element={<SprintPage />}/>
+                            <Route path="/projects/:id/members" element={<ProjectMembersPage />}/>
+                            <Route path="/projects/:id/documents" element={<DocumentsPage />}/>
+                            <Route path="/projects/:id/automations" element={<WorkflowAutomationPage />} />
+                        </Route>
                         <Route path="/profile" element={<ProfilePage />}/>
                         <Route path="/settings" element={<SettingsPage />}/>
                         <Route path="/notifications" element={<Notifications />}/>
-                        <Route path="/projects/:id/documents" element={<DocumentsPage />}/>
-                        <Route path="/projects/:id/automations" element={<WorkflowAutomationPage />} />
                     </Route>
                 </Route>
+                <Route path="/403" element={<Forbidden />} />
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
     );

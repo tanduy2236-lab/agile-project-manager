@@ -32,7 +32,29 @@ app.use(express.json());
 app.use(
     "/uploads",
     express.static(
-        path.join(__dirname, "../uploads")
+        path.join(__dirname, "../uploads"),
+        {
+            setHeaders: (res, filePath) => {
+                const extension = path.extname(filePath).toLowerCase();
+
+                if (
+                    extension === ".txt" ||
+                    extension === ".csv" ||
+                    extension === ".json" ||
+                    extension === ".xml"
+                ) {
+                    res.setHeader("Content-Type",
+                        extension === ".json"
+                            ? "application/json; charset=utf-8"
+                            : extension === ".xml"
+                                ? "application/xml; charset=utf-8"
+                                : extension === ".csv"
+                                    ? "text/csv; charset=utf-8"
+                                    : "text/plain; charset=utf-8"
+                    );
+                }
+            },
+        }
     )
 );
 

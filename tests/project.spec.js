@@ -1,7 +1,7 @@
 
 import { test, expect } from "./fixtures.js";
 
-test("Tạo Project thành công", async ({ page }, testInfo) => {
+test("TC05 - Tạo Project thành công", async ({ page }, testInfo) => {
     const projectName = `Playwright Test Project ${Date.now()}`;
 
     // 1. Đăng nhập
@@ -56,6 +56,38 @@ test("Tạo Project thành công", async ({ page }, testInfo) => {
 
     // 9. Chụp ảnh sau khi tạo
     await testInfo.attach("02-project-created-successfully", {
+        body: await page.screenshot({
+            fullPage: true,
+            animations: "disabled",
+        }),
+        contentType: "image/png",
+    });
+});
+
+test("TC34 - Tạo Project với tên để trống", async ({ page }, testInfo) => {
+    await page.goto("/login");
+    await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
+    await page
+        .getByTestId("login-password")
+        .fill(process.env.TEST_PASSWORD);
+    await page.getByTestId("login-submit").click();
+    await expect(page.getByTestId("success-modal")).toBeVisible();
+    await page.getByTestId("success-confirm").click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/projects/create");
+    await expect(page.getByTestId("project-name")).toBeVisible();
+    await page.getByTestId("project-description").fill(
+        "Project kiểm thử tên trống",
+    );
+    await page.getByTestId("project-submit").click();
+
+    await expect(
+        page.getByText("Tên dự án là bắt buộc"),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/projects\/create$/);
+
+    await testInfo.attach("project-name-required", {
         body: await page.screenshot({
             fullPage: true,
             animations: "disabled",

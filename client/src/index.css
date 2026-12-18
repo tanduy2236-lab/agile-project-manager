@@ -2,6 +2,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+body,
+input,
+button,
+textarea,
+select {
+    font-family: "Segoe UI", Tahoma, Arial, "Noto Sans", sans-serif;
+}
+
 html,
 body,
 #root {

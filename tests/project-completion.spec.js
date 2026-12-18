@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-test("completed projects are read-only and can be reopened by the owner", async ({
+test("TC33 - completed projects are read-only and can be reopened by the owner", async ({
     request,
 }) => {
     const apiBase = "http://localhost:3000/api";

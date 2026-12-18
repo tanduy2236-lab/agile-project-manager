@@ -18,7 +18,12 @@ router.delete(
     requireProjectRole("OWNER"),
     deleteProject
 );
-router.get("/:id", authenticate, getProjectById);
+router.get(
+    "/:id",
+    authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
+    getProjectById
+);
 router.patch(
     "/:id/complete",
     authenticate,

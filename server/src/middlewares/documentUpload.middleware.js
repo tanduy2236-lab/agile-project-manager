@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { normalizeUploadedFileName } from "../utils/fileName.js";
 
 const uploadDir = path.resolve("uploads/documents");
 
@@ -15,6 +16,7 @@ const storage = multer.diskStorage({
     },
 
     filename: (req, file, cb) => {
+        file.originalname = normalizeUploadedFileName(file.originalname);
         const uniqueName =
             `${Date.now()}-${Math.round(Math.random() * 1E9)}${path.extname(file.originalname)}`;
 
@@ -66,3 +68,30 @@ const documentUpload = multer({
     },
 });
 export default documentUpload;
+
+export const handleDocumentUploadError = (
+    error,
+    req,
+    res,
+    next,
+) => {
+    if (error instanceof multer.MulterError) {
+        if (error.code === "LIMIT_FILE_SIZE") {
+            return res.status(413).json({
+                message: "File size must be 20 MB or smaller",
+            });
+        }
+
+        return res.status(400).json({
+            message: "Invalid file upload",
+        });
+    }
+
+    if (error?.message === "File type is not supported.") {
+        return res.status(400).json({
+            message: error.message,
+        });
+    }
+
+    return next(error);
+};

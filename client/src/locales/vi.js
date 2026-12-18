@@ -1,4 +1,11 @@
 export default {
+    errorPages: {
+        notFoundTitle: "Không tìm thấy trang",
+        notFoundDescription: "Trang bạn đang tìm kiếm không tồn tại hoặc đường dẫn đã bị thay đổi.",
+        forbiddenTitle: "Không có quyền truy cập",
+        forbiddenDescription: "Bạn không có quyền truy cập trang hoặc tài nguyên này. Vui lòng liên hệ quản trị viên nếu bạn cho rằng đây là nhầm lẫn.",
+        backToDashboard: "Quay về Dashboard"
+    },
     settings: {
         title: "Cài đặt",
         description: "Quản lý tùy chọn ứng dụng của bạn.",

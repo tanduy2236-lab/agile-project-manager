@@ -1,6 +1,7 @@
 import express from "express";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { requireProjectRole } from "../middlewares/projectRole.middleware.js";
 
 import {
     getBacklog,
@@ -16,8 +17,16 @@ const router = express.Router();
 
 router.use(authenticate);
 
-router.get("/projects/:projectId/backlog", getBacklog);
-router.post("/projects/:projectId/backlog", createBacklog);
+router.get(
+    "/projects/:projectId/backlog",
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
+    getBacklog
+);
+router.post(
+    "/projects/:projectId/backlog",
+    requireProjectRole("OWNER", "ADMIN"),
+    createBacklog
+);
 
 router.put("/backlog/:id", updateBacklog);
 router.delete("/backlog/:id", deleteBacklog);

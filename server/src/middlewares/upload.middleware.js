@@ -2,6 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
+import { normalizeUploadedFileName } from "../utils/fileName.js";
 
 const uploadDir = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -18,6 +19,7 @@ const storage = multer.diskStorage({
     },
 
     filename: (req, file, cb) => {
+        file.originalname = normalizeUploadedFileName(file.originalname);
         const uniqueName =
             `${Date.now()}-${Math.round(Math.random() * 1E9)}${path.extname(file.originalname)}`;
 

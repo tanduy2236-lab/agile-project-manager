@@ -3,12 +3,14 @@ import { authenticate } from "../middlewares/auth.middleware.js";
 import sprintController from "../controllers/sprint.controller.js";
 import * as sprintAnalyticsController
     from "../controllers/sprintAnalytics.controller.js";
+import { requireProjectRole } from "../middlewares/projectRole.middleware.js";
 const router = express.Router();
 
 router.use(authenticate);
 
 router.get(
     "/projects/:projectId/sprints",
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     sprintController.getSprintsByProject
 );
 
@@ -28,6 +30,7 @@ router.patch(
 );
 router.post(
     "/projects/:projectId/sprints",
+    requireProjectRole("OWNER", "ADMIN"),
     sprintController.createSprint
 );
 router.put(
@@ -36,6 +39,7 @@ router.put(
 );
 router.get(
     "/projects/:projectId/sprints/:sprintId/analytics",
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     sprintAnalyticsController.getSprintAnalytics
 );
 router.delete("/sprints/:id", sprintController.deleteSprint);

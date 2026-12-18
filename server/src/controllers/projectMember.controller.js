@@ -47,7 +47,7 @@ export const updateMemberRole = async (req, res) => {
             Number(projectId),
             Number(userId),
             role,
-            req.UserId
+            req.userId
         );
 
         return res.json({
@@ -71,7 +71,7 @@ export const removeMember = async (req, res) => {
             Number(projectId),
             Number(userId),
             req.projectRole,
-            req.UserId
+            req.userId
         );
 
         return res.json({

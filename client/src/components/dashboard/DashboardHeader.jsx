@@ -97,6 +97,7 @@ const DashboardHeader = ({ onLogout }) => {
 
                     <button
                         type="button"
+                        data-testid="logout-button"
                         onClick={onLogout}
                         className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700 transition hover:-translate-y-0.5 hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200 dark:hover:bg-red-500/20"
                     >

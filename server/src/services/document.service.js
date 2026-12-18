@@ -3,6 +3,40 @@ import * as projectMemberService from "./projectMember.service.js";
 import { createUserNotification } from "./notification.service.js";
 import path from "path";
 import prisma from "../config/prisma.js";
+import { normalizeUtf8Text } from "../utils/fileName.js";
+
+const normalizeDocumentName = (document) => {
+    if (!document) return document;
+
+    return {
+        ...document,
+        name: normalizeUtf8Text(document.name),
+        versions: Array.isArray(document.versions)
+            ? document.versions.map((version) => ({
+                ...version,
+                fileName: normalizeUtf8Text(version.fileName),
+                changeNote: normalizeUtf8Text(version.changeNote),
+            }))
+            : document.versions,
+    };
+};
+
+const normalizeVersion = (version) => {
+    if (!version) return version;
+
+    return {
+        ...version,
+        fileName: normalizeUtf8Text(version.fileName),
+        changeNote: normalizeUtf8Text(version.changeNote),
+        document: version.document
+            ? {
+                ...version.document,
+                name: normalizeUtf8Text(version.document.name),
+            }
+            : version.document,
+    };
+};
+
 export const getDocuments = async (projectId, userId) => {
     await projectMemberService.requireRole(
         Number(projectId),
@@ -10,9 +44,28 @@ export const getDocuments = async (projectId, userId) => {
         ["OWNER", "ADMIN", "MEMBER"]
     );
 
-    return documentRepository.getDocumentsByProjectId(
-        Number(projectId)
+    const documents =
+        await documentRepository.getDocumentsByProjectId(
+            Number(projectId)
+        );
+
+    const normalizedDocuments =
+        documents.map(normalizeDocumentName);
+
+    await Promise.all(
+        documents
+            .filter((document, index) =>
+                document.name !== normalizedDocuments[index].name
+            )
+            .map((document) =>
+                documentRepository.updateDocument(
+                    document.id,
+                    { name: normalizeUtf8Text(document.name) }
+                )
+            )
     );
+
+    return normalizedDocuments;
 };
 export const getDocumentById = async (documentId, userId) => {
     const document =
@@ -30,7 +83,17 @@ export const getDocumentById = async (documentId, userId) => {
         ["OWNER", "ADMIN", "MEMBER"]
     );
 
-    return document;
+    const normalizedDocument =
+        normalizeDocumentName(document);
+
+    if (document.name !== normalizedDocument.name) {
+        await documentRepository.updateDocument(
+            document.id,
+            { name: normalizedDocument.name }
+        );
+    }
+
+    return normalizedDocument;
 };
 export const createDocument = async ({
     projectId,
@@ -65,19 +128,23 @@ export const createDocument = async ({
             folderId === undefined
                 ? null
                 : Number(folderId),
-        name: name.trim(),
+        name: normalizeUtf8Text(name),
     });
+
+    const normalizedDocumentName =
+        normalizeUtf8Text(document.name);
+    document.name = normalizedDocumentName;
 
     const version =
         await documentRepository.createDocumentVersion({
             documentId: document.id,
             uploadedBy: Number(userId),
             version: 1,
-            fileName: file.originalname,
+            fileName: normalizeUtf8Text(file.originalname),
             fileUrl: `/uploads/documents/${file.filename}`,
             fileType: file.mimetype,
             fileSize: file.size,
-            changeNote: changeNote?.trim() || null,
+            changeNote: normalizeUtf8Text(changeNote?.trim()) || null,
         });
 
 
@@ -104,10 +171,10 @@ export const createDocument = async ({
         );
     }
 
-    return {
+    return normalizeDocumentName({
         ...document,
         versions: [version],
-    };
+    });
 };
 export const updateDocument = async (documentId,userId,data) => {
     const document =
@@ -132,13 +199,16 @@ export const updateDocument = async (documentId,userId,data) => {
             throw new Error("Document name is required.");
         }
 
-        updateData.name = data.name.trim();
+        updateData.name = normalizeUtf8Text(data.name);
     }
 
-    return documentRepository.updateDocument(
+    const updatedDocument =
+        await documentRepository.updateDocument(
         Number(documentId),
         updateData
-    );
+        );
+
+    return normalizeDocumentName(updatedDocument);
 };
 export const createDocumentVersion = async ({
     documentId,
@@ -180,11 +250,11 @@ export const createDocumentVersion = async ({
             documentId: Number(documentId),
             uploadedBy: Number(userId),
             version: nextVersion,
-            fileName: file.originalname,
+            fileName: normalizeUtf8Text(file.originalname),
             fileUrl: `/uploads/documents/${file.filename}`,
             fileType: file.mimetype,
             fileSize: file.size,
-            changeNote: changeNote?.trim() || null,
+            changeNote: normalizeUtf8Text(changeNote?.trim()) || null,
         });
 
 
@@ -211,7 +281,7 @@ export const createDocumentVersion = async ({
         );
     }
 
-    return version;
+    return normalizeVersion(version);
 };
 export const getDocumentVersions = async (documentId,userId) => {
     const document =
@@ -229,9 +299,12 @@ export const getDocumentVersions = async (documentId,userId) => {
         ["OWNER", "ADMIN", "MEMBER"]
     );
 
-    return documentRepository.getDocumentVersions(
-        Number(documentId)
-    );
+    const versions =
+        await documentRepository.getDocumentVersions(
+            Number(documentId)
+        );
+
+    return versions.map(normalizeVersion);
 };
 export const deleteDocument = async (documentId,userId) => {
     const document =
@@ -279,10 +352,10 @@ export const getDocumentVersionById = async (
         path.basename(version.fileUrl)
     );
 
-    return {
+    return normalizeVersion({
         ...version,
         absolutePath,
-    };
+    });
 };
 export const moveDocument = async ({
     documentId,

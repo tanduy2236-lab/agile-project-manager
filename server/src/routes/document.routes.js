@@ -11,11 +11,14 @@ import {
     moveDocumentController,
 } from "../controllers/document.controller.js";
 
-import documentUpload from "../middlewares/documentUpload.middleware.js";
+import documentUpload, {
+    handleDocumentUploadError,
+} from "../middlewares/documentUpload.middleware.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import {
     requireDocumentProjectEditable,
     requireProjectEditable,
+    requireProjectRole,
 } from "../middlewares/projectRole.middleware.js";
 
 const router = express.Router();
@@ -23,6 +26,7 @@ const router = express.Router();
 router.get(
     "/projects/:projectId/documents",
     authenticate,
+    requireProjectRole("OWNER", "ADMIN", "MEMBER"),
     getDocumentsController
 );
 router.post(
@@ -30,6 +34,7 @@ router.post(
     authenticate,
     requireProjectEditable("OWNER", "ADMIN", "MEMBER"),
     documentUpload.single("file"),
+    handleDocumentUploadError,
     createDocumentController
 );
 router.get(
@@ -52,6 +57,7 @@ router.post(
     authenticate,
     requireDocumentProjectEditable("OWNER", "ADMIN", "MEMBER"),
     documentUpload.single("file"),
+    handleDocumentUploadError,
     createDocumentVersionController
 );
 router.delete(
