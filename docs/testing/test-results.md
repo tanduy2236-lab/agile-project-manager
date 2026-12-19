@@ -21,7 +21,7 @@ Ngày thực hiện: 18/12/2026
 
 | Mã manual | Chức năng | Kết quả | Minh chứng |
 | --- | --- | --- | --- |
-| MTC01 | Đăng ký tài khoản hợp lệ | Đạt | Chèn ảnh MTC01 |
+| MTC01 | Đăng ký tài khoản hợp lệ | Đạt | [evidence/mtc01.png](../../evidence/mtc01.png) |
 | MTC02 | Đăng ký bằng email đã tồn tại | Đạt | Chèn ảnh MTC02 |
 | MTC03 | Đăng nhập thành công | Đạt | Chèn ảnh MTC03 |
 | MTC04 | Đăng nhập sai mật khẩu | Đạt | Chèn ảnh MTC04 |
