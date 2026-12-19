@@ -3,11 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.test" });
+
 if (!process.env.TEST_EMAIL || !process.env.TEST_PASSWORD) {
     throw new Error(
-        "Please set TEST_EMAIL and TEST_PASSWORD in .env.test"
+        "Missing TEST_EMAIL or TEST_PASSWORD. Configure .env.test locally or GitHub Actions Secrets in CI."
     );
 }
+
 export default defineConfig({
     testDir: "./tests",
 
