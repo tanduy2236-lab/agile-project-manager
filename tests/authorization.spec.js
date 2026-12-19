@@ -116,7 +116,7 @@ const addMember = async (request, token, projectId, email, role) => {
 };
 
 test.describe("Phân quyền và dữ liệu Project", () => {
-    test("ATC20 - Tài khoản không thuộc Project truy cập trực tiếp URL Project", async ({
+    test("ATC13 - Tài khoản không thuộc Project truy cập trực tiếp URL Project", async ({
         request,
         page,
     }, testInfo) => {
@@ -165,7 +165,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc09",
-                "ATC20: Truy cập trực tiếp URL Project không thuộc tài khoản",
+                "ATC13: Truy cập trực tiếp URL Project không thuộc tài khoản",
                 "GET",
                 `/api/projects/${project.id}`,
                 apiResponse.status(),
@@ -176,7 +176,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC21 - Gửi API lấy thông tin Project của người khác bằng Token hợp lệ", async ({
+    test("ATC14 - Gửi API lấy thông tin Project của người khác bằng Token hợp lệ", async ({
         request,
         page,
     }, testInfo) => {
@@ -215,7 +215,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc10",
-                "ATC21: Lấy thông tin Project của người khác bằng Token hợp lệ",
+                "ATC14: Lấy thông tin Project của người khác bằng Token hợp lệ",
                 "GET",
                 `/api/projects/${project.id}`,
                 response.status(),
@@ -226,7 +226,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC22 - MEMBER gọi trực tiếp API xóa Task", async ({
+    test("ATC15 - MEMBER gọi trực tiếp API xóa Task", async ({
         request,
         page,
     }, testInfo) => {
@@ -273,7 +273,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc11",
-                "ATC22: MEMBER gọi API xóa Task",
+                "ATC15: MEMBER gọi API xóa Task",
                 "DELETE",
                 `/api/tasks/${task.id}`,
                 response.status(),
@@ -284,7 +284,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC23 - ADMIN thực hiện thao tác chỉ dành cho OWNER", async ({
+    test("ATC16 - ADMIN thực hiện thao tác chỉ dành cho OWNER", async ({
         request,
         page,
     }, testInfo) => {
@@ -330,7 +330,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc12",
-                "ATC23: ADMIN thực hiện thao tác chỉ dành cho OWNER",
+                "ATC16: ADMIN thực hiện thao tác chỉ dành cho OWNER",
                 "DELETE",
                 `/api/projects/${project.id}`,
                 response.status(),
@@ -341,7 +341,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC24 - Hoàn thành Sprint khi còn Task chưa hoàn thành", async ({
+    test("ATC17 - Hoàn thành Sprint khi còn Task chưa hoàn thành", async ({
         request,
         page,
     }, testInfo) => {
@@ -405,7 +405,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc13",
-                "ATC24: Hoàn thành Sprint khi còn Task chưa hoàn thành",
+                "ATC17: Hoàn thành Sprint khi còn Task chưa hoàn thành",
                 "PATCH",
                 `/api/sprints/${sprint.id}/complete`,
                 completeResponse.status(),
@@ -416,7 +416,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC25 - Cập nhật Task đồng thời với cùng phiên bản dữ liệu", async ({
+    test("ATC18 - Cập nhật Task đồng thời với cùng phiên bản dữ liệu", async ({
         request,
         page,
     }, testInfo) => {
@@ -458,7 +458,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc14",
-                "ATC25: Cập nhật Task đồng thời cùng phiên bản",
+                "ATC18: Cập nhật Task đồng thời cùng phiên bản",
                 "PUT",
                 `/api/tasks/${task.id}`,
                 secondUpdate.status(),
@@ -469,7 +469,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC26 - Thêm User Story vào Sprint thuộc Project khác", async ({
+    test("ATC19 - Thêm User Story vào Sprint thuộc Project khác", async ({
         request,
         page,
     }, testInfo) => {
@@ -526,7 +526,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc15",
-                "ATC26: Thêm User Story vào Sprint thuộc Project khác",
+                "ATC19: Thêm User Story vào Sprint thuộc Project khác",
                 "PATCH",
                 `/api/backlog/${story.id}/add-to-sprint`,
                 response.status(),
@@ -538,7 +538,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC27 - Truy cập API khi mất quyền thành viên của Project", async ({
+    test("ATC20 - Truy cập API khi mất quyền thành viên của Project", async ({
         request,
         page,
     }, testInfo) => {
@@ -602,7 +602,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 page,
                 testInfo,
                 "tc16",
-                "ATC27: Truy cập API khi mất quyền thành viên Project",
+                "ATC20: Truy cập API khi mất quyền thành viên Project",
                 "GET",
                 `/api/projects/${project.id}/board`,
                 boardAfter.status(),
@@ -613,7 +613,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
         }
     });
 
-    test("ATC28 - Tạo Task với Column thuộc Project khác", async ({
+    test("ATC21 - Tạo Task với Column thuộc Project khác", async ({
         request,
         page,
     }, testInfo) => {

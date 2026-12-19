@@ -64,7 +64,7 @@ test("ATC05 - Tạo Project thành công", async ({ page }, testInfo) => {
     });
 });
 
-test("ATC34 - Tạo Project với tên để trống", async ({ page }, testInfo) => {
+test("ATC27 - Tạo Project với tên để trống", async ({ page }, testInfo) => {
     await page.goto("/login");
     await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
     await page

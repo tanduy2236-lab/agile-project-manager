@@ -94,7 +94,7 @@ npx playwright test tests/security.spec.js
 
 ```bash
 npx playwright test -g "Đăng nhập"
-npx playwright test -g "ATC14"
+npx playwright test -g "ATC07"
 npx playwright test -g "Scrum Board"
 ```
 
@@ -115,35 +115,35 @@ npx playwright test --last-failed
 | Đăng nhập hợp lệ | MTC03 | ATC03 | `auth.spec.js` |
 | Đăng nhập sai mật khẩu | MTC04 | ATC04 | `auth.spec.js` |
 | Tạo Project | MTC05 | ATC05 | `project.spec.js` |
-| Thêm thành viên | MTC06 | ATC27 | `authorization.spec.js` |
-| Member vượt quyền | MTC07 | ATC22, ATC23 | `authorization.spec.js` |
-| Tạo User Story | MTC08 | ATC24, ATC26 | `authorization.spec.js` |
-| Thêm User Story vào Sprint | MTC09 | ATC24, ATC26 | `authorization.spec.js` |
-| Kéo thả Task trên Scrum Board | MTC10 | ATC10 | `scrum-board.spec.js` |
-| Quản lý tài liệu | MTC11 | ATC32 | `security.spec.js` |
+| Thêm thành viên | MTC06 | ATC20 | `authorization.spec.js` |
+| Member vượt quyền | MTC07 | ATC15, ATC16 | `authorization.spec.js` |
+| Tạo User Story | MTC08 | ATC17, ATC19 | `authorization.spec.js` |
+| Thêm User Story vào Sprint | MTC09 | ATC17, ATC19 | `authorization.spec.js` |
+| Kéo thả Task trên Scrum Board | MTC10 | ATC06 | `scrum-board.spec.js` |
+| Quản lý tài liệu | MTC11 | ATC25 | `security.spec.js` |
 | Burndown Chart | MTC12 | Chưa có test Playwright riêng | — |
 | Notification | MTC13 | Chưa có test Playwright riêng | — |
-| Truy cập trang Project khi chưa đăng nhập | MTC14 | ATC14 | `security.spec.js` |
-| Gọi API không có token | MTC15 | ATC15 | `security.spec.js` |
+| Truy cập trang Project khi chưa đăng nhập | MTC14 | ATC07 | `security.spec.js` |
+| Gọi API không có token | MTC15 | ATC08 | `security.spec.js` |
 
 Các mã automation bổ sung trong `authorization.spec.js`:
 
-- ATC20: tài khoản không thuộc Project truy cập trực tiếp URL.
-- ATC21: lấy Project của người khác bằng token hợp lệ.
-- ATC22: MEMBER gọi API xóa Task.
-- ATC23: ADMIN thực hiện thao tác chỉ dành cho OWNER.
-- ATC24: hoàn thành Sprint khi còn Task chưa hoàn thành.
-- ATC25: cập nhật Task đồng thời cùng phiên bản dữ liệu.
-- ATC26: thêm User Story vào Sprint thuộc Project khác.
-- ATC27: truy cập API sau khi mất quyền thành viên.
-- ATC28: tạo Task với Column thuộc Project khác.
+- ATC13: tài khoản không thuộc Project truy cập trực tiếp URL.
+- ATC14: lấy Project của người khác bằng token hợp lệ.
+- ATC15: MEMBER gọi API xóa Task.
+- ATC16: ADMIN thực hiện thao tác chỉ dành cho OWNER.
+- ATC17: hoàn thành Sprint khi còn Task chưa hoàn thành.
+- ATC18: cập nhật Task đồng thời cùng phiên bản dữ liệu.
+- ATC19: thêm User Story vào Sprint thuộc Project khác.
+- ATC20: truy cập API sau khi mất quyền thành viên.
+- ATC21: tạo Task với Column thuộc Project khác.
 
 Các test automation bổ sung không trùng với bảng test case manual gồm:
 
-- `auth.spec.js`: ATC16 đến ATC19 cho email không tồn tại, đăng xuất, token hết hạn và token sai định dạng.
-- `security.spec.js`: ATC29 đến ATC32 cho URL 404, mất/khôi phục Internet và upload tài liệu.
-- `project-completion.spec.js`: ATC33 cho Project hoàn thành ở chế độ chỉ đọc và mở lại.
-- `project.spec.js`: ATC34 cho validation tên Project để trống.
+- `auth.spec.js`: ATC09 đến ATC12 cho email không tồn tại, đăng xuất, token hết hạn và token sai định dạng.
+- `security.spec.js`: ATC22 đến ATC25 cho URL 404, mất/khôi phục Internet và upload tài liệu.
+- `project-completion.spec.js`: ATC26 cho Project hoàn thành ở chế độ chỉ đọc và mở lại.
+- `project.spec.js`: ATC27 cho validation tên Project để trống.
 
 ## 6. Minh chứng và kết quả
 

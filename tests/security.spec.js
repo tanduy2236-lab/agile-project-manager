@@ -5,13 +5,13 @@ const API = 'http://localhost:3000/api';   // địa chỉ API
 const PROJECT_PATH = '/projects/9';        // đường dẫn trang Project thật
 const API_PATH = '/projects';              // API cần đăng nhập, dùng GET
 
-test('ATC14: truy cập trang Project khi chưa đăng nhập', async ({ page }) => {
+test('ATC07: truy cập trang Project khi chưa đăng nhập', async ({ page }) => {
   await page.goto(WEB + PROJECT_PATH);
   await expect(page).toHaveURL(/login/);
   await page.screenshot({ path: 'evidence/tc14.png' });
 });
 
-test('ATC15: gọi API không có token', async ({ request, page }) => {
+test('ATC08: gọi API không có token', async ({ request, page }) => {
   const res = await request.get(API + API_PATH);
   const status = res.status();
   const body = await res.text();
@@ -21,7 +21,7 @@ test('ATC15: gọi API không có token', async ({ request, page }) => {
 
   await page.setContent(`
     <main style="font-family: Arial, sans-serif; padding: 24px">
-      <h1>ATC15: gọi API không có token</h1>
+      <h1>ATC08: gọi API không có token</h1>
       <p><strong>Endpoint:</strong> GET ${API + API_PATH}</p>
       <p><strong>Kết quả:</strong> ${status} Unauthorized</p>
       <pre style="background:#f4f4f4;padding:16px;border-radius:6px">${body}</pre>
@@ -50,7 +50,7 @@ const attachScreenshot = async (page, testInfo, name) => {
   });
 };
 
-test("ATC29 - Truy cập một URL không tồn tại", async ({ page }, testInfo) => {
+test("ATC22 - Truy cập một URL không tồn tại", async ({ page }, testInfo) => {
   await page.goto("/url-khong-ton-tai-123456");
 
   await expect(page).toHaveURL(/\/url-khong-ton-tai-123456$/);
@@ -58,10 +58,10 @@ test("ATC29 - Truy cập một URL không tồn tại", async ({ page }, testInf
   await expect(page.getByText("Không tìm thấy trang")).toBeVisible();
   await expect(page.getByText("Trang bạn đang tìm kiếm không tồn tại")).toBeVisible();
 
-  await attachScreenshot(page, testInfo, "ATC29-not-found-url");
+  await attachScreenshot(page, testInfo, "ATC22-not-found-url");
 });
 
-test("ATC30 - Ngắt kết nối Internet rồi thực hiện thao tác gọi API", async ({ page }, testInfo) => {
+test("ATC23 - Ngắt kết nối Internet rồi thực hiện thao tác gọi API", async ({ page }, testInfo) => {
   await login(page);
   await page.goto("/projects");
   await expect(page.getByTestId("project-page")).toBeVisible();
@@ -82,11 +82,11 @@ test("ATC30 - Ngắt kết nối Internet rồi thực hiện thao tác gọi AP
     ),
   ).toBeVisible();
 
-  await attachScreenshot(page, testInfo, "ATC30-offline-api-operation");
+  await attachScreenshot(page, testInfo, "ATC23-offline-api-operation");
   await page.context().setOffline(false);
 });
 
-test("ATC31 - Khôi phục Internet sau khi mất kết nối", async ({ page }, testInfo) => {
+test("ATC24 - Khôi phục Internet sau khi mất kết nối", async ({ page }, testInfo) => {
   await login(page);
 
   await page.context().setOffline(true);
@@ -104,10 +104,10 @@ test("ATC31 - Khôi phục Internet sau khi mất kết nối", async ({ page },
   await page.goto("/projects");
   await expect(page.getByTestId("project-page")).toBeVisible();
 
-  await attachScreenshot(page, testInfo, "ATC31-network-restored");
+  await attachScreenshot(page, testInfo, "ATC24-network-restored");
 });
 
-test("ATC32 - Upload tài liệu với định dạng hoặc dung lượng không được hỗ trợ", async ({
+test("ATC25 - Upload tài liệu với định dạng hoặc dung lượng không được hỗ trợ", async ({
   request,
   page,
 }, testInfo) => {
