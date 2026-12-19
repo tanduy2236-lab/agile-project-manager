@@ -31,9 +31,9 @@ jobs:
         run: npm install --prefix client
 
       - name: Generate Prisma Client
-        run: npx prisma generate --schema=server/prisma/schema.prisma
+        run: npx prisma generate
         env:
-            DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agile_test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agile_test
 
       - name: Build frontend
         run: npm run build --prefix client
