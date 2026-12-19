@@ -31,6 +31,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agile_test
       JWT_SECRET: ci-test-secret
       JWT_EXPIRATION: 7d
+      VITE_API_URL: http://localhost:3000/api
       TEST_EMAIL: ${{ secrets.TEST_EMAIL || 'owner@example.com' }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || '123456' }}
 
