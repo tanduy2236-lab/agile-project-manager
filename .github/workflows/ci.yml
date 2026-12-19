@@ -29,8 +29,10 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agile_test
-      TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
-      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      JWT_SECRET: ci-test-secret
+      JWT_EXPIRATION: 7d
+      TEST_EMAIL: ${{ secrets.TEST_EMAIL || 'owner@example.com' }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || '123456' }}
 
     steps:
       - name: Checkout repository
@@ -42,19 +44,25 @@ jobs:
           node-version: 24
 
       - name: Install root dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install server dependencies
-        run: npm install --prefix server
+        run: npm ci --prefix server
 
       - name: Install client dependencies
-        run: npm install --prefix client
+        run: npm ci --prefix client
 
       - name: Generate Prisma Client
         run: npx prisma generate
 
       - name: Run database migrations
         run: npx prisma migrate deploy
+
+      - name: Seed Playwright test user
+        run: node server/scripts/seed-test-user.js
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Build frontend
         run: npm run build --prefix client
