@@ -53,29 +53,29 @@ npx playwright test
 | ATC02 | Không thể đăng ký bằng email đã tồn tại | Đạt | [evidence/tc02.png](../../evidence/tc02.png) |
 | ATC03 | Đăng nhập thành công và chuyển đến dashboard | Đạt | [evidence/tc03a.png](../../evidence/tc03a.png) [evidence/tc03b.png](../../evidence/tc03b.png) |
 | ATC04 | Không thể đăng nhập bằng mật khẩu sai | Đạt | [evidence/tc04.png](../../evidence/tc04.png) |
-| ATC05 | Tạo Project thành công | Đạt | Chèn ảnh ATC05 |
-| ATC06 | Tạo, di chuyển và xóa Task trên Scrum Board | Đạt | Chèn ảnh ATC06 |
+| ATC05 | Tạo Project thành công | Đạt | [evidence/tc05a.png](../../evidence/tc05a.png) [evidence/tc05b.png](../../evidence/tc05b.png) |
+| ATC06 | Tạo, di chuyển và xóa Task trên Scrum Board | Đạt | [evidence/tc06a.png](../../evidence/tc06a.png) [evidence/tc06b.png](../../evidence/tc06b.png) [evidence/tc06c.png](../../evidence/tc06c.png) [evidence/tc06d.png](../../evidence/tc06d.png) |
 | ATC07 | Truy cập trang Project khi chưa đăng nhập | Đạt | [evidence/tc07.png](../../evidence/tc07.png) |
 | ATC08 | Gọi API không có token | Đạt | [evidence/tc08.png](../../evidence/tc08.png) |
-| ATC09 | Không thể đăng nhập bằng email không tồn tại | Đạt | Chèn ảnh ATC09 |
-| ATC10 | Đăng xuất và không thể truy cập lại trang cần đăng nhập | Đạt | Chèn ảnh ATC10 |
-| ATC11 | Sử dụng Access Token đã hết hạn để gọi API | Đạt | Chèn ảnh ATC11 |
-| ATC12 | Gửi API với Token sai định dạng | Đạt | Chèn ảnh ATC12 |
-| ATC13 | Tài khoản không thuộc Project truy cập trực tiếp URL | Đạt | Chèn ảnh ATC13 |
-| ATC14 | Lấy thông tin Project của người khác bằng token hợp lệ | Đạt | Chèn ảnh ATC14 |
-| ATC15 | MEMBER gọi trực tiếp API xóa Task | Đạt | Chèn ảnh ATC15 |
-| ATC16 | ADMIN thực hiện thao tác chỉ dành cho OWNER | Đạt | Chèn ảnh ATC16 |
-| ATC17 | Hoàn thành Sprint khi còn Task chưa hoàn thành | Đạt | Chèn ảnh ATC17 |
-| ATC18 | Cập nhật Task đồng thời cùng phiên bản dữ liệu | Đạt | Chèn ảnh ATC18 |
-| ATC19 | Thêm User Story vào Sprint thuộc Project khác | Đạt | Chèn ảnh ATC19 |
-| ATC20 | Truy cập API sau khi mất quyền thành viên Project | Đạt | Chèn ảnh ATC20 |
-| ATC21 | Tạo Task với Column thuộc Project khác | Đạt | Chèn ảnh ATC21 |
-| ATC22 | Truy cập một URL không tồn tại | Đạt | Chèn ảnh ATC22 |
-| ATC23 | Ngắt kết nối Internet khi gọi API | Đạt | Chèn ảnh ATC23 |
-| ATC24 | Khôi phục Internet sau khi mất kết nối | Đạt | Chèn ảnh ATC24 |
-| ATC25 | Upload tài liệu với định dạng hoặc dung lượng không hỗ trợ | Đạt | Chèn ảnh ATC25 |
-| ATC26 | Project hoàn thành ở chế độ chỉ đọc và mở lại bởi Owner | Đạt | Chèn ảnh ATC26 |
-| ATC27 | Tạo Project với tên để trống | Đạt | Chèn ảnh ATC27 |
+| ATC09 | Không thể đăng nhập bằng email không tồn tại | Đạt | [evidence/tc09.png](../../evidence/tc09.png) |
+| ATC10 | Đăng xuất và không thể truy cập lại trang cần đăng nhập | Đạt | [evidence/tc10.png](../../evidence/tc10.png) |
+| ATC11 | Sử dụng Access Token đã hết hạn để gọi API | Đạt | [evidence/tc11.png](../../evidence/tc11.png) |
+| ATC12 | Gửi API với Token sai định dạng | Đạt | [evidence/tc12.png](../../evidence/tc12.png) |
+| ATC13 | Tài khoản không thuộc Project truy cập trực tiếp URL | Đạt | [evidence/tc13a.png](../../evidence/tc13a.png) [evidence/tc13b.png](../../evidence/tc13b.png) |
+| ATC14 | Lấy thông tin Project của người khác bằng token hợp lệ | Đạt | [evidence/tc14-screenshot.png](../../evidence/tc14.png) |
+| ATC15 | MEMBER gọi trực tiếp API xóa Task | Đạt | [evidence/tc15.png](../../evidence/tc15.png) |
+| ATC16 | ADMIN thực hiện thao tác chỉ dành cho OWNER | Đạt | [evidence/tc16.png](../../evidence/tc16.png) |
+| ATC17 | Hoàn thành Sprint khi còn Task chưa hoàn thành | Đạt | [evidence/tc17.png](../../evidence/tc17.png) |
+| ATC18 | Cập nhật Task đồng thời cùng phiên bản dữ liệu | Đạt | [evidence/tc18.png](../../evidence/tc18.png) |
+| ATC19 | Thêm User Story vào Sprint thuộc Project khác | Đạt | [evidence/tc19.png](../../evidence/tc19.png) |
+| ATC20 | Truy cập API sau khi mất quyền thành viên Project | Đạt | [evidence/tc20.png](../../evidence/tc20.png) |
+| ATC21 | Tạo Task với Column thuộc Project khác | Đạt | [evidence/tc21-screenshot.png](../../evidence/tc21-screenshot.png) |
+| ATC22 | Truy cập một URL không tồn tại | Đạt | [evidence/tc22.png](../../evidence/tc22.png) |
+| ATC23 | Ngắt kết nối Internet khi gọi API | Đạt | [evidence/tc23.png](../../evidence/tc23.png) |
+| ATC24 | Khôi phục Internet sau khi mất kết nối | Đạt | [evidence/tc24.png](../../evidence/tc24.png) |
+| ATC25 | Upload tài liệu với định dạng hoặc dung lượng không hỗ trợ | Đạt | [evidence/tc25.png](../../evidence/unsupported-document-upload.png) |
+| ATC26 | Project hoàn thành ở chế độ chỉ đọc và mở lại bởi Owner | Đạt | [evidence/tc26a.png](../../evidence/tc26a.png) [evidence/tc26b.png](../../evidence/tc26b.png) |
+| ATC27 | Tạo Project với tên để trống | Đạt | [evidence/tc27.png](../../evidence/tc27.png) |
 
 
 ## Minh chứng đầu ra

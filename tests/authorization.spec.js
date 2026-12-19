@@ -4,6 +4,11 @@ const API = "http://localhost:3000/api";
 const WEB = "http://localhost:5173";
 
 const attachAuthorizationScreenshot = async (page, testInfo, name) => {
+    await page.screenshot({
+        path: `evidence/${name}.png`,
+        fullPage: true,
+        animations: "disabled",
+    });
     await testInfo.attach(name, {
         body: await page.screenshot({
             fullPage: true,
@@ -160,11 +165,11 @@ test.describe("Phân quyền và dữ liệu Project", () => {
             await page.getByTestId("success-confirm").click();
             await page.goto(`${WEB}/projects/${project.id}`);
             await expect(page).toHaveURL(/\/403$/);
-            await attachAuthorizationScreenshot(page, testInfo, "tc09-project-url");
+            await attachAuthorizationScreenshot(page, testInfo, "tc13a");
             await attachApiEvidence(
                 page,
                 testInfo,
-                "tc09",
+                "tc13b",
                 "ATC13: Truy cập trực tiếp URL Project không thuộc tài khoản",
                 "GET",
                 `/api/projects/${project.id}`,
@@ -214,7 +219,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
             await attachApiEvidence(
                 page,
                 testInfo,
-                "tc10",
+                "tc14",
                 "ATC14: Lấy thông tin Project của người khác bằng Token hợp lệ",
                 "GET",
                 `/api/projects/${project.id}`,
@@ -329,7 +334,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
             await attachApiEvidence(
                 page,
                 testInfo,
-                "tc12",
+                "tc16",
                 "ATC16: ADMIN thực hiện thao tác chỉ dành cho OWNER",
                 "DELETE",
                 `/api/projects/${project.id}`,
@@ -659,7 +664,7 @@ test.describe("Phân quyền và dữ liệu Project", () => {
             await attachApiEvidence(
                 page,
                 testInfo,
-                "cross-project-column",
+                "tc21",
                 "Tạo Task với Column thuộc Project khác",
                 "POST",
                 "/api/tasks",

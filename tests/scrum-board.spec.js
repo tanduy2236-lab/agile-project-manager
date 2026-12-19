@@ -44,7 +44,7 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
     await expect(progressDropzone).toBeVisible();
 
     await page.screenshot({
-        path: "screenshots/scrum-board-overview.png",
+        path: "evidence/tc06a.png",
         fullPage: true,
         animations: "disabled",
     });
@@ -60,7 +60,7 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
     await expect(taskCard).toBeVisible({ timeout: 15000 });
 
     await page.screenshot({
-        path: "screenshots/scrum-board-task-created.png",
+        path: "evidence/tc06b.png",
         fullPage: true,
         animations: "disabled",
     });
@@ -113,7 +113,7 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
     await expect(movedTask).toBeVisible({ timeout: 10000 });
 
     await page.screenshot({
-        path: "screenshots/scrum-board-task-in-progress.png",
+        path: "evidence/tc06c.png",
         fullPage: true,
         animations: "disabled",
     });
@@ -133,7 +133,7 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
         .click();
     await expect(page.getByText(taskName, { exact: true }).last()).toBeVisible();
     await page.screenshot({
-        path: "screenshots/scrum-board-task-detail.png",
+        path: "evidence/tc06d.png",
         fullPage: true,
         animations: "disabled",
     });

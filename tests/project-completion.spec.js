@@ -2,7 +2,8 @@ import { test, expect } from "./fixtures.js";
 
 test("ATC26 - completed projects are read-only and can be reopened by the owner", async ({
     request,
-}) => {
+    page,
+}, testInfo) => {
     const apiBase = "http://localhost:3000/api";
     const loginResponse = await request.post(
         `${apiBase}/auth/login`,
@@ -64,6 +65,33 @@ test("ATC26 - completed projects are read-only and can be reopened by the owner"
         expect((await completeResponse.json()).project.status).toBe(
             "COMPLETED"
         );
+
+        await page.goto("/login");
+        await page.getByTestId("login-email").fill(process.env.TEST_EMAIL);
+        await page
+            .getByTestId("login-password")
+            .fill(process.env.TEST_PASSWORD);
+        await page.getByTestId("login-submit").click();
+        await expect(page.getByTestId("success-modal")).toBeVisible();
+        await page.getByTestId("success-confirm").click();
+        await page.waitForURL("**/dashboard");
+
+        await page.goto(`/projects/${project.id}`);
+        await expect(
+            page.getByText(
+                "Dự án đã hoàn thành và hiện ở chế độ chỉ đọc. Chỉ Owner mới có thể mở lại dự án.",
+                { exact: true }
+            )
+        ).toBeVisible();
+        await page.screenshot({
+            path: "evidence/tc26a.png",
+            fullPage: true,
+            animations: "disabled",
+        });
+        await testInfo.attach("ATC26-completed-read-only", {
+            path: "evidence/tc26a.png",
+            contentType: "image/png",
+        });
 
         const updateResponse = await request.put(
             `${apiBase}/projects/${project.id}`,
@@ -173,6 +201,21 @@ test("ATC26 - completed projects are read-only and can be reopened by the owner"
         expect((await reopenResponse.json()).project.status).toBe(
             "ACTIVE"
         );
+
+        await page.reload();
+        await expect(
+            page.getByText("Dự án đã hoàn thành", { exact: false })
+        ).not.toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/projects/${project.id}$`));
+        await page.screenshot({
+            path: "evidence/tc26b.png",
+            fullPage: true,
+            animations: "disabled",
+        });
+        await testInfo.attach("ATC26-reopened-active", {
+            path: "evidence/tc26b.png",
+            contentType: "image/png",
+        });
 
         const updateAfterReopenResponse = await request.put(
             `${apiBase}/projects/${project.id}`,

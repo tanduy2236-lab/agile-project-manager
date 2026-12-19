@@ -37,6 +37,7 @@ test("ATC05 - Tạo Project thành công", async ({ page }, testInfo) => {
     // 5. Chụp ảnh trước khi tạo
     await testInfo.attach("01-project-before-create", {
         body: await page.screenshot({
+            path: "evidence/tc05a.png",
             fullPage: true,
             animations: "disabled",
         }),
@@ -57,6 +58,7 @@ test("ATC05 - Tạo Project thành công", async ({ page }, testInfo) => {
     // 9. Chụp ảnh sau khi tạo
     await testInfo.attach("02-project-created-successfully", {
         body: await page.screenshot({
+            path: "evidence/tc05b.png",
             fullPage: true,
             animations: "disabled",
         }),

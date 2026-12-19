@@ -8,7 +8,7 @@ const API_PATH = '/projects';              // API cần đăng nhập, dùng GET
 test('ATC07: truy cập trang Project khi chưa đăng nhập', async ({ page }) => {
   await page.goto(WEB + PROJECT_PATH);
   await expect(page).toHaveURL(/login/);
-  await page.screenshot({ path: 'evidence/tc14.png' });
+  await page.screenshot({ path: 'evidence/tc07.png' });
 });
 
 test('ATC08: gọi API không có token', async ({ request, page }) => {
@@ -27,7 +27,7 @@ test('ATC08: gọi API không có token', async ({ request, page }) => {
       <pre style="background:#f4f4f4;padding:16px;border-radius:6px">${body}</pre>
     </main>
   `);
-  await page.screenshot({ path: 'evidence/tc15.png', fullPage: true });
+  await page.screenshot({ path: 'evidence/tc08.png', fullPage: true });
 });
 
 const login = async (page) => {
@@ -41,6 +41,11 @@ const login = async (page) => {
 };
 
 const attachScreenshot = async (page, testInfo, name) => {
+  await page.screenshot({
+    path: `evidence/${name}.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
   await testInfo.attach(name, {
     body: await page.screenshot({
       fullPage: true,
