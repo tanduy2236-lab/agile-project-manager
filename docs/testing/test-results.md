@@ -22,17 +22,17 @@ Ngày thực hiện: 18/12/2026
 | Mã manual | Chức năng | Kết quả | Minh chứng |
 | --- | --- | --- | --- |
 | MTC01 | Đăng ký tài khoản hợp lệ | Đạt | [evidence/mtc01.png](../../evidence/mtc01.png) |
-| MTC02 | Đăng ký bằng email đã tồn tại | Đạt | Chèn ảnh MTC02 |
-| MTC03 | Đăng nhập thành công | Đạt | Chèn ảnh MTC03 |
-| MTC04 | Đăng nhập sai mật khẩu | Đạt | Chèn ảnh MTC04 |
-| MTC05 | Tạo Project mới | Đạt | Chèn ảnh MTC05 |
-| MTC06 | Thêm thành viên vào Project | Đạt | Chèn ảnh MTC06 |
-| MTC07 | Member thực hiện thao tác vượt quyền | Đạt | Chèn ảnh MTC07 |
-| MTC08 | Tạo User Story | Đạt | Chèn ảnh MTC08 |
-| MTC09 | Thêm User Story vào Sprint | Đạt | Chèn ảnh MTC09 |
-| MTC10 | Kéo thả Task và tải lại trang | Đạt | Chèn ảnh MTC10 |
-| MTC11 | Tải tài liệu và tải phiên bản mới | Đạt | Chèn ảnh MTC11 |
-| MTC12 | Cập nhật Burndown Chart | Đạt | Chèn ảnh MTC12 |
+| MTC02 | Đăng ký bằng email đã tồn tại | Đạt | [evidence/mtc02.png](../../evidence/mtc02.png) |
+| MTC03 | Đăng nhập thành công | Đạt | [evidence/mtc03.png](../../evidence/mtc03.png) |
+| MTC04 | Đăng nhập sai mật khẩu | Đạt | [evidence/mtc04.png](../../evidence/mtc04.png) |
+| MTC05 | Tạo Project mới | Đạt | [evidence/mtc05.png](../../evidence/mtc05.png) |
+| MTC06 | Thêm thành viên vào Project | Đạt | [evidence/mtc06.png](../../evidence/mtc06.png) |
+| MTC07 | Member thực hiện thao tác vượt quyền | Đạt | [evidence/mtc07.png](../../evidence/mtc07.png) |
+| MTC08 | Tạo User Story | Đạt | [evidence/mtc08.png](../../evidence/mtc08.png) |
+| MTC09 | Thêm User Story vào Sprint | Đạt | [evidence/mtc09.png](../../evidence/mtc09.png) |
+| MTC10 | Kéo thả Task và tải lại trang | Đạt | [evidence/mtc10.png](../../evidence/mtc10.png) |
+| MTC11 | Tải tài liệu và tải phiên bản mới | Đạt | [evidence/mtc11.png](../../evidence/mtc11.png) |
+| MTC12 | Cập nhật Burndown Chart | Đạt | [evidence/mtc12a.png](../../evidence/mtc12a.png) [evidence/mtc12b.png](../../evidence/mtc12b.png) |
 | MTC13 | Nhận Notification khi được giao Task | Đạt | Chèn ảnh MTC13 |
 | MTC14 | Truy cập trang Project khi chưa đăng nhập | Đạt | Chèn ảnh MTC14 |
 | MTC15 | Gọi API cần đăng nhập mà không có token | Đạt | Chèn ảnh MTC15 |
