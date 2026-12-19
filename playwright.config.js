@@ -40,6 +40,11 @@ export default defineConfig({
             url: "http://localhost:3000",
             reuseExistingServer: !process.env.CI,
             timeout: 120000,
+            env: {
+                DATABASE_URL: process.env.DATABASE_URL,
+                JWT_SECRET: process.env.JWT_SECRET || "ci-test-secret",
+                JWT_EXPIRATION: process.env.JWT_EXPIRATION || "7d",
+            },
         },
         {
             command: "npm run dev --prefix client",
