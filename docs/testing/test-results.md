@@ -73,7 +73,7 @@ npx playwright test
 | ATC22 | Truy cập một URL không tồn tại | Đạt | [evidence/tc22.png](../../evidence/tc22.png) |
 | ATC23 | Ngắt kết nối Internet khi gọi API | Đạt | [evidence/tc23.png](../../evidence/tc23.png) |
 | ATC24 | Khôi phục Internet sau khi mất kết nối | Đạt | [evidence/tc24.png](../../evidence/tc24.png) |
-| ATC25 | Upload tài liệu với định dạng hoặc dung lượng không hỗ trợ | Đạt | [evidence/tc25.png](../../evidence/unsupported-document-upload.png) |
+| ATC25 | Upload tài liệu với định dạng hoặc dung lượng không hỗ trợ | Đạt | [evidence/tc25.png](../../evidence/tc25.png) |
 | ATC26 | Project hoàn thành ở chế độ chỉ đọc và mở lại bởi Owner | Đạt | [evidence/tc26a.png](../../evidence/tc26a.png) [evidence/tc26b.png](../../evidence/tc26b.png) |
 | ATC27 | Tạo Project với tên để trống | Đạt | [evidence/tc27.png](../../evidence/tc27.png) |
 

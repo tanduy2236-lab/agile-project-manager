@@ -1,9 +1,29 @@
 
 import { test, expect } from "./fixtures.js";
 
-test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, testInfo) => {
+test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ request, page }) => {
     test.setTimeout(60000);
     const taskName = `Playwright Test Task ${Date.now()}`;
+    const apiBase = "http://localhost:3000/api";
+    const loginResponse = await request.post(`${apiBase}/auth/login`, {
+        data: {
+            email: process.env.TEST_EMAIL,
+            password: process.env.TEST_PASSWORD,
+        },
+    });
+    expect(loginResponse.ok()).toBeTruthy();
+    const { accessToken } = await loginResponse.json();
+    const headers = { Authorization: `Bearer ${accessToken}` };
+    const createProjectResponse = await request.post(`${apiBase}/projects`, {
+        headers,
+        data: {
+            name: `Scrum Board test ${Date.now()}`,
+            description: "Playwright scrum board test",
+        },
+    });
+    expect(createProjectResponse.status()).toBe(201);
+    const { project } = await createProjectResponse.json();
+    const projectId = project.id;
 
     page.on("pageerror", error => {
         console.log("PAGE ERROR:", error.message);
@@ -26,12 +46,7 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
 
     await page.goto("/projects");
     await expect(page.getByTestId("project-page")).toBeVisible();
-
-    const projectCard = page.locator("[data-testid^='project-card-']").first();
-    await expect(projectCard).toBeVisible({ timeout: 15000 });
-    const projectTestId = await projectCard.getAttribute("data-testid");
-    const projectId = projectTestId.replace("project-card-", "");
-    await projectCard.click();
+    await page.goto(`/projects/${projectId}`);
     await page.waitForURL(`**/projects/${projectId}`);
     await page.getByTestId("open-scrum-board").click();
     await page.waitForURL(`**/projects/${projectId}/board`);
@@ -43,12 +58,6 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
     await expect(progressColumn).toBeVisible({ timeout: 15000 });
     await expect(progressDropzone).toBeVisible();
 
-    await page.screenshot({
-        path: "evidence/tc06a.png",
-        fullPage: true,
-        animations: "disabled",
-    });
-
     await page.getByTestId("add-task-to-do").click();
     await expect(page.getByTestId("task-title")).toBeVisible();
     await page.getByTestId("task-title").fill(taskName);
@@ -58,12 +67,6 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
         .getByTestId("task-card")
         .filter({ hasText: taskName });
     await expect(taskCard).toBeVisible({ timeout: 15000 });
-
-    await page.screenshot({
-        path: "evidence/tc06b.png",
-        fullPage: true,
-        animations: "disabled",
-    });
 
     const moveResult = await page.evaluate(async ({ projectId, taskName }) => {
         const token = localStorage.getItem("accessToken");
@@ -112,12 +115,6 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
         .filter({ hasText: taskName });
     await expect(movedTask).toBeVisible({ timeout: 10000 });
 
-    await page.screenshot({
-        path: "evidence/tc06c.png",
-        fullPage: true,
-        animations: "disabled",
-    });
-
     await page.reload();
     const reloadedProgressColumn = page.getByTestId("column-in-progress");
     await expect(
@@ -132,12 +129,6 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
         .getByRole("button", { name: "Open" })
         .click();
     await expect(page.getByText(taskName, { exact: true }).last()).toBeVisible();
-    await page.screenshot({
-        path: "evidence/tc06d.png",
-        fullPage: true,
-        animations: "disabled",
-    });
-
     await page.getByRole("button", { name: "Xóa", exact: true }).last().click();
     await expect(page.getByText("Delete Task", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Delete", exact: true }).last().click();
@@ -147,10 +138,5 @@ test("ATC06 - Scrum Board: tạo, di chuyển và xóa Task", async ({ page }, t
             .filter({ hasText: taskName })
     ).toHaveCount(0);
 
-    await testInfo.attach("scrum-board-screenshots", {
-        body: Buffer.from(
-            "Screenshots saved to screenshots/scrum-board-*.png"
-        ),
-        contentType: "text/plain",
-    });
+    await request.delete(`${apiBase}/projects/${projectId}`, { headers });
 });

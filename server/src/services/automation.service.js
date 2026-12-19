@@ -11,6 +11,29 @@ const ALLOWED_ACTIONS = [
     "SEND_NOTIFICATION",
     "CREATE_ACTIVITY",
 ];
+
+const validateActionConfig = (action, actionConfig) => {
+    if (action === "SEND_NOTIFICATION") {
+        if (
+            actionConfig &&
+            actionConfig.target !== undefined &&
+            actionConfig.target !== "ASSIGNEE"
+        ) {
+            throwError("Target Notification không hợp lệ.");
+        }
+
+        if (!actionConfig?.target) {
+            throwError("Target Notification không hợp lệ.");
+        }
+    }
+
+    if (action === "CREATE_ACTIVITY" && actionConfig?.description !== undefined) {
+        if (typeof actionConfig.description !== "string") {
+            throwError("Mô tả Activity không hợp lệ.");
+        }
+    }
+};
+
 const checkProjectPermission = async (projectId, userId, editable = false) => {
     const checkRole = editable
         ? projectMemberService.requireProjectEditableRole
@@ -53,6 +76,8 @@ export const createAutomation = async (
     if (!ALLOWED_ACTIONS.includes(action)) {
         throwError("Action không hợp lệ.");
     }
+
+    validateActionConfig(action, actionConfig);
 
     return await automationRepository.createAutomation({
         projectId: Number(projectId),
@@ -100,7 +125,8 @@ export const updateAutomation = async (
     userId,
     data
 ) => {
-    await getAuthorizedAutomation(id, userId, true);
+    const automation =
+        await getAuthorizedAutomation(id, userId, true);
 
     const updateData = {};
 
@@ -144,6 +170,11 @@ export const updateAutomation = async (
     if (Object.keys(updateData).length === 0) {
         throwError("Không có dữ liệu hợp lệ để cập nhật.");
     }
+
+    validateActionConfig(
+        updateData.action ?? automation.action,
+        updateData.actionConfig ?? automation.actionConfig
+    );
 
     return await automationRepository.updateAutomation(
         id,

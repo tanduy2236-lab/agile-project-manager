@@ -306,6 +306,16 @@ export const createTask = async (taskData, userId) => {
                 en: `You were assigned the task "${newTask.title}"`,
             }
         );
+        try {
+            await runAutomation({
+                projectId: newTask.projectId,
+                trigger: "TASK_ASSIGNED",
+                task: newTask,
+                actorId: userId,
+            });
+        } catch (error) {
+            console.error("Workflow Automation Error:", error);
+        }
     }
     return newTask;
 };
@@ -443,6 +453,16 @@ export const updateTask = async (taskId, data, changedById) => {
             en: `You were assigned the task "${updatedTask.title}"`,
         }
         );
+        try {
+            await runAutomation({
+                projectId: updatedTask.projectId,
+                trigger: "TASK_ASSIGNED",
+                task: updatedTask,
+                actorId: changedById,
+            });
+        } catch (error) {
+            console.error("Workflow Automation Error:", error);
+        }
     }
 
         return updatedTask;
