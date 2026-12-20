@@ -207,14 +207,4 @@ Các tài khoản có thể được tạo riêng trong môi trường demo:
 | Admin | `admin@example.com` | `123456` |
 | Member | `lan@example.com` | `258369` |
 
-### Tài khoản demo
-Tài khoản demo có dữ liệu dự án, Sprint và Task được nạp bằng `seed-demo.mjs`.
-
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Owner | `owner@demo.example.com` | `Demo@123` |
-| Admin | `admin@demo.example.com` | `Demo@123` |
-| Member | `bao@demo.example.com` | `Demo@123` |
-| Member | `lan@demo.example.com` | `Demo@123` |
-
 Link demo: https://agile-project-manager-1.onrender.com/dashboard
