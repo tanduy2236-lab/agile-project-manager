@@ -95,7 +95,6 @@ jobs:
           }
           NODE
 
-
       - name: Run unit tests
         run: npm test
 
@@ -104,7 +103,15 @@ jobs:
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+      
+      - name: Check CI auth source
+        run: |
+          echo "=== AUTH SERVICE ==="
+          sed -n '20,75p' server/src/services/auth.service.js
 
+          echo "=== AUTH CONTROLLER ==="
+          sed -n '1,45p' server/src/controllers/auth.controller.js
+          
       - name: Run Playwright Tests
         run: npx playwright test
 
