@@ -24,29 +24,51 @@ export const register = async (data) => {
         user: {userId: user.id, name: user.name, email: user.email}
     };
 };
+
 export const login = async (data) => {
-    const {email, password} = data;
+    const { email, password } = data;
 
     if (!email || !password) {
         throw new Error("Email and password are required");
     }
+
     const user = await authRepository.findUserByEmail(email);
+
+    console.log("[LOGIN DEBUG]", {
+        email,
+        userFound: Boolean(user),
+    });
 
     if (!user) {
         throw new Error("Invalid email or password");
     }
+
     const isMatch = await bcrypt.compare(password, user.passwordHash);
+
+    console.log("[LOGIN DEBUG] Password matched:", isMatch);
 
     if (!isMatch) {
         throw new Error("Invalid email or password");
     }
-    const token = jwt.sign({userId: user.id}, process.env.JWT_SECRET, {expiresIn: process.env.JWT_EXPIRATION});
+
+    const token = jwt.sign(
+        { userId: user.id },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRATION }
+    );
+
+    console.log("[LOGIN DEBUG] JWT created successfully");
 
     return {
         accessToken: token,
-        user: {userId: user.id, name: user.name, email: user.email}
+        user: {
+            userId: user.id,
+            name: user.name,
+            email: user.email
+        }
     };
 };
+
 export const me = async (user) => {
     const currentUser = await authRepository.findUserById(
         user.userId
