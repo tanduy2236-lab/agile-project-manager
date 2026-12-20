@@ -7,8 +7,12 @@ import {
     deleteNotification,
 } from "../repositories/notification.repository.js";
 
-export const getUserNotifications = async (userId) => {
-    return getNotificationsByUserId(userId);
+export const getUserNotifications = async (
+    userId,
+    page = 1,
+    limit = 20
+) => {
+    return getNotificationsByUserId(userId, page, limit);
 };
 
 export const getUserUnreadCount = async (userId) => {

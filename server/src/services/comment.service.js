@@ -4,14 +4,35 @@ import * as projectMemberService from "./projectMember.service.js";
 
 const PROJECT_ROLES = ["OWNER", "ADMIN", "MEMBER"];
 
-export const getTaskComments = async (taskId, userId) => {
+export const getTaskComments = async (
+    taskId,
+    userId,
+    options = {}
+) => {
     await projectMemberService.requireTaskRole(
         taskId,
         userId,
         PROJECT_ROLES
     );
 
-    return await commentRepository.getCommentsByTaskId(taskId);
+    const page = Math.max(
+        1,
+        Number.parseInt(options.page, 10) || 1
+    );
+
+    const limit = Math.min(
+        50,
+        Math.max(
+            1,
+            Number.parseInt(options.limit, 10) || 10
+        )
+    );
+
+    return await commentRepository.getCommentsByTaskId(
+        taskId,
+        page,
+        limit
+    );
 };
 
 export const createTaskComment = async (taskId, userId, content) => {

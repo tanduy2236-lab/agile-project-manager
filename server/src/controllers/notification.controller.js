@@ -6,10 +6,27 @@ import {
     removeNotification,
 } from "../services/notification.service.js";
 
+
 export const getNotifications = async (req, res) => {
     try {
-        const notifications =
-            await getUserNotifications(req.user.userId);
+        const page = Math.max(
+            1,
+            Number.parseInt(req.query.page, 10) || 1
+        );
+
+        const limit = Math.min(
+            100,
+            Math.max(
+                1,
+                Number.parseInt(req.query.limit, 10) || 20
+            )
+        );
+
+        const notifications = await getUserNotifications(
+            req.user.userId,
+            page,
+            limit
+        );
 
         res.json(notifications);
     } catch (error) {

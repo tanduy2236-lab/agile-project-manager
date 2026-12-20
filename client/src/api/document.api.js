@@ -1,8 +1,9 @@
 import api from "./axios";
 
-export const getDocuments = async (projectId) => {
+export const getDocuments = async (projectId, page = 1, limit = 10) => {
     const response = await api.get(
-        `/projects/${projectId}/documents`
+        `/projects/${projectId}/documents`,
+        { params: { page, limit } }
     );
 
     return response.data;

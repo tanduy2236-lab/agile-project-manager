@@ -1,8 +1,14 @@
 import api from "./axios";
 
-export const getComments = async (taskId) => {
+export const getComments = async (taskId, page = 1, limit = 10) => {
     const response = await api.get(
-        `/tasks/${taskId}/comments`
+        `/tasks/${taskId}/comments`,
+        {
+            params: {
+                page,
+                limit,
+            },
+        }
     );
 
     return response.data;

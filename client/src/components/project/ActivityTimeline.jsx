@@ -62,6 +62,8 @@ const ActivityTimeline = ({ projectId, language, translations }) => {
             setError("");
             setActivities([]);
             setPagination(null);
+            setLoadingMore(false);
+            setLoadMoreError("");
 
             try {
                 const result = await getProjectActivities(projectId, {
@@ -93,7 +95,11 @@ const ActivityTimeline = ({ projectId, language, translations }) => {
     }, [projectId, action, reloadKey, translations.loadError]);
 
     const loadMore = async () => {
-        if (!pagination || loadingMore) {
+        if (
+            !pagination ||
+            loadingMore ||
+            pagination.page >= pagination.totalPages
+        ) {
             return;
         }
 
@@ -101,13 +107,25 @@ const ActivityTimeline = ({ projectId, language, translations }) => {
         setLoadMoreError("");
 
         try {
+            const nextPage = pagination.page + 1;
+
             const result = await getProjectActivities(projectId, {
-                page: pagination.page + 1,
+                page: nextPage,
                 limit: PAGE_SIZE,
                 ...(action ? { action } : {}),
             });
 
-            setActivities((current) => [...current, ...result.activities]);
+            setActivities((current) => {
+                const existingIds = new Set(current.map((item) => item.id));
+
+                return [
+                    ...current,
+                    ...result.activities.filter(
+                        (item) => !existingIds.has(item.id)
+                    ),
+                ];
+            });
+
             setPagination(result.pagination);
         } catch {
             setLoadMoreError(translations.loadError);
@@ -115,7 +133,6 @@ const ActivityTimeline = ({ projectId, language, translations }) => {
             setLoadingMore(false);
         }
     };
-
     const locale = language === "vi" ? "vi-VN" : "en-US";
 
     return (

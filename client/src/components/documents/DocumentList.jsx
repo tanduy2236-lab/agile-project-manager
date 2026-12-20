@@ -6,6 +6,9 @@ const DocumentList = ({
     documents,
     folders,
     loading,
+    pagination,
+    loadingMore,
+    onLoadMore,
 
     canCreateDocument,
     canManageFolder,
@@ -195,6 +198,26 @@ const DocumentList = ({
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             {docT.noDocumentsDescription || "Upload a document or create a folder to get started."}
                         </p>
+                    </div>
+                )}
+
+            {!loading &&
+                pagination &&
+                pagination.page < pagination.totalPages && (
+                    <div className="flex flex-col items-center gap-2 pt-2">
+                        <button
+                            type="button"
+                            onClick={onLoadMore}
+                            disabled={loadingMore}
+                            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        >
+                            {loadingMore
+                                ? (docT.loadingMore || "Loading...")
+                                : (docT.loadMore || "Load more")}
+                        </button>
+                        <span className="text-xs text-slate-400">
+                            {docT.showing || "Showing"} {documents.length} / {pagination.total}
+                        </span>
                     </div>
                 )}
         </div>

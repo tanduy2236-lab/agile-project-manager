@@ -37,23 +37,28 @@ const normalizeVersion = (version) => {
     };
 };
 
-export const getDocuments = async (projectId, userId) => {
+export const getDocuments = async (projectId, userId, options = {}) => {
     await projectMemberService.requireRole(
         Number(projectId),
         Number(userId),
         ["OWNER", "ADMIN", "MEMBER"]
     );
 
-    const documents =
+    const page = Math.max(1, Number.parseInt(options.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(options.limit, 10) || 10));
+
+    const result =
         await documentRepository.getDocumentsByProjectId(
-            Number(projectId)
+            Number(projectId),
+            page,
+            limit
         );
 
     const normalizedDocuments =
-        documents.map(normalizeDocumentName);
+        result.documents.map(normalizeDocumentName);
 
     await Promise.all(
-        documents
+        result.documents
             .filter((document, index) =>
                 document.name !== normalizedDocuments[index].name
             )
@@ -65,7 +70,10 @@ export const getDocuments = async (projectId, userId) => {
             )
     );
 
-    return normalizedDocuments;
+    return {
+        documents: normalizedDocuments,
+        pagination: result.pagination,
+    };
 };
 export const getDocumentById = async (documentId, userId) => {
     const document =

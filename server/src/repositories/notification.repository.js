@@ -1,23 +1,39 @@
 import prisma from "../config/prisma.js";
 import { getLegacyEnglishNotificationContent } from "../utils/notificationLocalization.js";
 
-export const getNotificationsByUserId = async (userId) => {
-    const [settings, notifications] = await Promise.all([
+
+export const getNotificationsByUserId = async (
+    userId,
+    page = 1,
+    limit = 20
+) => {
+    const skip = (page - 1) * limit;
+
+    const [settings, notifications, total] = await Promise.all([
         prisma.userSetting.findUnique({
             where: { userId: Number(userId) },
             select: { language: true },
         }),
+
         prisma.notification.findMany({
             where: {
-                userId,
+                userId: Number(userId),
             },
             orderBy: {
                 createdAt: "desc",
             },
+            skip,
+            take: limit,
+        }),
+
+        prisma.notification.count({
+            where: {
+                userId: Number(userId),
+            },
         }),
     ]);
 
-    return notifications.map(
+    const data = notifications.map(
         ({ contentVi, contentEn, ...notification }) => ({
             ...notification,
             content:
@@ -28,7 +44,18 @@ export const getNotificationsByUserId = async (userId) => {
                     : contentVi ?? notification.content,
         })
     );
+
+    return {
+        data,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
 };
+
 export const getUnreadNotificationCount = async (userId) => {
     return prisma.notification.count({
         where: {

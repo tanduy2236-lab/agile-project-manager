@@ -43,11 +43,15 @@ const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
     const [comments, setComments] = useState([]);
     const [commentContent, setCommentContent] = useState("");
     const [loadingComments, setLoadingComments] = useState(false);
+    const [commentPagination, setCommentPagination] = useState(null);
+    const [loadingMoreComments, setLoadingMoreComments] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [editingCommentId, setEditingCommentId] = useState(null);
     const [editingContent, setEditingContent] = useState("");
     const [history, setHistory] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
+    const [historyPagination, setHistoryPagination] = useState(null);
+    const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
     const [attachments, setAttachments] = useState([]);
     const [loadingAttachments, setLoadingAttachments] = useState(false);
     const [uploadingAttachment, setUploadingAttachment] = useState(false);
@@ -73,66 +77,166 @@ const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
 
     const currentUserId = currentUser?.userId;
     useEffect(() => {
+        let isCurrent = true;
+
         const loadComments = async () => {
             if (!task?.id) return;
 
             try {
                 setLoadingComments(true);
 
-                const data = await getComments(task.id);
+                const result = await getComments(task.id, 1, 10);
 
-                setComments(Array.isArray(data) ? data : []);
+                if (isCurrent) {
+                    setComments(result.comments || []);
+                    setCommentPagination(result.pagination || null);
+                }
             } catch (error) {
                 console.error("Error loading comments:", error);
             } finally {
-                setLoadingComments(false);
+                if (isCurrent) {
+                    setLoadingComments(false);
+                }
             }
         };
 
         loadComments();
+
+        return () => {
+            isCurrent = false;
+        };
     }, [task?.id]);
 
     useEffect(() => {
-    const loadHistory = async () => {
-        if (!task?.id) return;
+        let isCurrent = true;
 
-        try {
-            setLoadingHistory(true);
+        const loadHistory = async () => {
+            if (!task?.id) return;
 
-            const data = await getTaskHistory(task.id);
+            try {
+                setLoadingHistory(true);
+                setHistory([]);
+                setHistoryPagination(null);
+                setLoadingMoreHistory(false);
 
-            setHistory(Array.isArray(data) ? data : []);
-        } catch (error) {
-            console.error(
-                "Error loading task history:",
-                error
-            );
-        } finally {
-            setLoadingHistory(false);
-        }
-    };
+                const result = await getTaskHistory(task.id, 1, 10);
 
-    loadHistory();
-}, [task?.id]);
+                if (isCurrent) {
+                    setHistory(result.history || []);
+                    setHistoryPagination(result.pagination || null);
+                }
+            } catch (error) {
+                console.error("Error loading task history:", error);
+            } finally {
+                if (isCurrent) {
+                    setLoadingHistory(false);
+                }
+            }
+        };
+
+        loadHistory();
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [task?.id]);
+
     useEffect(() => {
-    const loadAttachments = async () => {
-        if (!task?.id) return;
+        const loadAttachments = async () => {
+            if (!task?.id) return;
+
+            try {
+                setLoadingAttachments(true);
+
+                const data = await getAttachments(task.id);
+
+                setAttachments(Array.isArray(data) ? data : []);
+            } catch (error) {
+                console.error("Error loading attachments:", error);
+            } finally {
+                setLoadingAttachments(false);
+            }
+        };
+
+        loadAttachments();
+    }, [task?.id]);
+
+    const handleLoadMoreComments = async () => {
+        if (
+            !task?.id ||
+            !commentPagination ||
+            loadingMoreComments ||
+            commentPagination.page >= commentPagination.totalPages
+        ) {
+            return;
+        }
 
         try {
-            setLoadingAttachments(true);
+            setLoadingMoreComments(true);
 
-            const data = await getAttachments(task.id);
+            const nextPage = commentPagination.page + 1;
 
-            setAttachments(Array.isArray(data) ? data : []);
+            const result = await getComments(
+                task.id,
+                nextPage,
+                10
+            );
+
+            setComments((prev) => {
+                const existingIds = new Set(
+                    prev.map((comment) => comment.id)
+                );
+
+                return [
+                    ...prev,
+                    ...(result.comments || []).filter(
+                        (comment) => !existingIds.has(comment.id)
+                    ),
+                ];
+            });
+
+            setCommentPagination(result.pagination || null);
         } catch (error) {
-            console.error("Error loading attachments:", error);
+            console.error("Error loading more comments:", error);
         } finally {
-            setLoadingAttachments(false);
+            setLoadingMoreComments(false);
         }
     };
 
-    loadAttachments();
-}, [task?.id]);
+    const handleLoadMoreHistory = async () => {
+        if (
+            !task?.id ||
+            !historyPagination ||
+            loadingMoreHistory ||
+            historyPagination.page >= historyPagination.totalPages
+        ) {
+            return;
+        }
+
+        try {
+            setLoadingMoreHistory(true);
+
+            const nextPage = historyPagination.page + 1;
+            const result = await getTaskHistory(task.id, nextPage, 10);
+
+            setHistory((prev) => {
+                const existingIds = new Set(prev.map((item) => item.id));
+
+                return [
+                    ...prev,
+                    ...(result.history || []).filter(
+                        (item) => !existingIds.has(item.id)
+                    ),
+                ];
+            });
+
+            setHistoryPagination(result.pagination || null);
+        } catch (error) {
+            console.error("Error loading more task history:", error);
+        } finally {
+            setLoadingMoreHistory(false);
+        }
+    };
     const handleCreateComment = async (e) => {
     e.preventDefault();
 
@@ -159,10 +263,25 @@ const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
 
         console.log("Created comment:", newComment);
 
-        setComments((prev) => [
-            ...prev,
-            newComment,
-        ]);
+       setComments((prev) => {
+            if (prev.some((comment) => comment.id === newComment.id)) {
+                return prev;
+            }
+
+            return [...prev, newComment];
+        });
+
+        setCommentPagination((prev) => {
+            if (!prev) return prev;
+
+            const total = prev.total + 1;
+
+            return {
+                ...prev,
+                total,
+                totalPages: Math.ceil(total / prev.limit),
+            };
+        });
 
         setCommentContent("");
 
@@ -226,10 +345,20 @@ setConfirmAction({
         await deleteComment(commentId);
 
         setComments((prev) =>
-            prev.filter(
-                (comment) => comment.id !== commentId
-            )
+            prev.filter((comment) => comment.id !== commentId)
         );
+
+        setCommentPagination((prev) => {
+            if (!prev) return prev;
+
+            const total = Math.max(0, prev.total - 1);
+
+            return {
+                ...prev,
+                total,
+                totalPages: Math.ceil(total / prev.limit),
+            };
+        });
     } catch (error) {
         console.error(
             "Error deleting comment:",
@@ -682,7 +811,7 @@ setConfirmAction({
 
 
                                 <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-                                    {comments.length}
+                                    {commentPagination?.total ?? comments.length}
                                 </span>
 
                             </div>
@@ -850,7 +979,22 @@ setConfirmAction({
                                 </div>
 
                             )}
-
+                            {!loadingComments &&
+                                commentPagination &&
+                                commentPagination.page < commentPagination.totalPages && (
+                                    <div className="mt-4 flex justify-center">
+                                        <button
+                                            type="button"
+                                            onClick={handleLoadMoreComments}
+                                            disabled={loadingMoreComments}
+                                            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                        >
+                                            {loadingMoreComments
+                                                ? (language === "vi" ? "Đang tải..." : "Loading...")
+                                                : (language === "vi" ? "Tải thêm bình luận" : "Load more comments")}
+                                        </button>
+                                    </div>
+                                )}
                             <form
                                 onSubmit={handleCreateComment}
                                 className="mt-5 flex flex-col gap-2 sm:flex-row"
@@ -908,7 +1052,6 @@ setConfirmAction({
                                 </div>
 
                             ) : (
-
                                 <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
 
                                     {history.map((item) => (
@@ -937,10 +1080,7 @@ setConfirmAction({
                                                         }
                                                     )}
                                                 </div>
-
                                             </div>
-
-
                                             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
 
                                                 <span className="font-semibold">
@@ -972,6 +1112,25 @@ setConfirmAction({
 
                                 </div>
                             )}
+                            {!loadingHistory &&
+                                historyPagination &&
+                                historyPagination.page < historyPagination.totalPages && (
+                                    <div className="mt-4 flex flex-col items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleLoadMoreHistory}
+                                            disabled={loadingMoreHistory}
+                                            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                        >
+                                            {loadingMoreHistory
+                                                ? (language === "vi" ? "Đang tải..." : "Loading...")
+                                                : t.loadMoreHistory}
+                                        </button>
+                                        <span className="text-xs text-slate-400">
+                                            {t.showingHistory} {history.length} / {historyPagination.total}
+                                        </span>
+                                    </div>
+                                )}
                         </section>
                     </div>
                 </div>

@@ -79,11 +79,17 @@ export const getProjectActivities = async (
     userId,
     options = {}
 ) => {
-    const page = Math.max(1, Number(options.page) || 1);
+    const page = Math.max(
+        1,
+        Number.parseInt(options.page, 10) || 1
+    );
 
     const limit = Math.min(
         50,
-        Math.max(1, Number(options.limit) || 10)
+        Math.max(
+            1,
+            Number.parseInt(options.limit, 10) || 10
+        )
     );
 
     const project = await prisma.project.findUnique({

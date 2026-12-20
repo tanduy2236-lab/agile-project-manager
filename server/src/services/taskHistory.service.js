@@ -22,14 +22,33 @@ export const createTaskHistory = async ({taskId,changedById,field,oldValue,newVa
         newValue: newValue ?? null,
     });
 };
-export const getTaskHistory = async (taskId, userId) => {
+export const getTaskHistory = async (
+    taskId,
+    userId,
+    options = {}
+) => {
     await projectMemberService.requireTaskRole(
         taskId,
         userId,
         PROJECT_ROLES
     );
 
+    const page = Math.max(
+        1,
+        Number.parseInt(options.page, 10) || 1
+    );
+
+    const limit = Math.min(
+        50,
+        Math.max(
+            1,
+            Number.parseInt(options.limit, 10) || 10
+        )
+    );
+
     return await taskHistoryRepository.getTaskHistoryByTaskId(
-        taskId
+        taskId,
+        page,
+        limit
     );
 };

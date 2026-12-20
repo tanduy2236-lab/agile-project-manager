@@ -13,6 +13,8 @@ const useDocuments = (projectId) => {
 
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [pagination, setPagination] = useState(null);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     const [versions, setVersions] = useState([]);
     const [loadingVersions, setLoadingVersions] =
@@ -46,14 +48,13 @@ const useDocuments = (projectId) => {
         try {
             setLoading(true);
 
-            const data =
-                await getDocuments(projectId);
+            setPagination(null);
+            setLoadingMore(false);
 
-            setDocuments(
-                Array.isArray(data)
-                    ? data
-                    : []
-            );
+            const data = await getDocuments(projectId, 1, 10);
+
+            setDocuments(Array.isArray(data.documents) ? data.documents : []);
+            setPagination(data.pagination || null);
         } catch (error) {
             console.error(
                 "Error loading documents:",
@@ -61,8 +62,44 @@ const useDocuments = (projectId) => {
             );
 
             setDocuments([]);
+            setPagination(null);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadMoreDocuments = async () => {
+        if (
+            !projectId ||
+            !pagination ||
+            loadingMore ||
+            pagination.page >= pagination.totalPages
+        ) {
+            return;
+        }
+
+        try {
+            setLoadingMore(true);
+            const nextPage = pagination.page + 1;
+            const data = await getDocuments(projectId, nextPage, 10);
+
+            setDocuments((current) => {
+                const existingIds = new Set(current.map((item) => item.id));
+                return [
+                    ...current,
+                    ...(Array.isArray(data.documents) ? data.documents : []).filter(
+                        (item) => !existingIds.has(item.id)
+                    ),
+                ];
+            });
+            setPagination(data.pagination || null);
+        } catch (error) {
+            console.error(
+                "Error loading more documents:",
+                error.response?.data || error
+            );
+        } finally {
+            setLoadingMore(false);
         }
     };
 
@@ -276,6 +313,9 @@ const useDocuments = (projectId) => {
         setDocuments,
         loading,
         loadDocuments,
+        pagination,
+        loadingMore,
+        loadMoreDocuments,
 
         documentName,
         setDocumentName,

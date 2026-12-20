@@ -1,29 +1,46 @@
 import prisma from "../config/prisma.js";
 
-export const getDocumentsByProjectId = async (projectId) => {
-    return prisma.document.findMany({
-        where: {
-            projectId: Number(projectId),
-        },
-        include: {
-            creator: {
-                select: {
-                    id: true,
-                    name: true,
-                    avatar: true,
+export const getDocumentsByProjectId = async (projectId, page = 1, limit = 10) => {
+    const where = {
+        projectId: Number(projectId),
+    };
+
+    const [documents, total] = await Promise.all([
+        prisma.document.findMany({
+            where,
+            include: {
+                creator: {
+                    select: {
+                        id: true,
+                        name: true,
+                        avatar: true,
+                    },
+                },
+                versions: {
+                    orderBy: {
+                        version: "desc",
+                    },
+                    take: 1,
                 },
             },
-            versions: {
-                 orderBy: {
-                    version: "desc",
-                },
-                take: 1,
+            orderBy: {
+                updatedAt: "desc",
             },
+            skip: (page - 1) * limit,
+            take: limit,
+        }),
+        prisma.document.count({ where }),
+    ]);
+
+    return {
+        documents,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
         },
-        orderBy: {
-            updatedAt: "desc",
-        },
-    });
+    };
 };
 export const getDocumentById = async (id) => {
     return prisma.document.findUnique({

@@ -22,15 +22,25 @@ export const createActivity = async (data) => {
     });
 };
 
+
 export const getActivitiesByProjectId = async (
     projectId,
     options = {}
 ) => {
-    const {
-        page = 1,
-        limit = 10,
-        action,
-    } = options;
+    const page = Math.max(
+        1,
+        Number.parseInt(options.page, 10) || 1
+    );
+
+    const limit = Math.min(
+        100,
+        Math.max(
+            1,
+            Number.parseInt(options.limit, 10) || 10
+        )
+    );
+
+    const { action } = options;
 
     const where = {
         projectId: Number(projectId),
@@ -41,15 +51,11 @@ export const getActivitiesByProjectId = async (
         prisma.projectActivity.findMany({
             where,
             orderBy: [
-                {
-                    createdAt: "desc",
-                },
-                {
-                    id: "desc",
-                },
+                { createdAt: "desc" },
+                { id: "desc" },
             ],
-            skip: (Number(page) - 1) * Number(limit),
-            take: Number(limit),
+            skip: (page - 1) * limit,
+            take: limit,
             include: {
                 user: {
                     select: {
@@ -77,6 +83,7 @@ export const getActivitiesByProjectId = async (
         total,
     };
 };
+
 
 export const findActivityById = async (activityId) => {
     return await prisma.projectActivity.findUnique({

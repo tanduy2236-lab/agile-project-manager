@@ -41,6 +41,9 @@ const DocumentsPage = () => {
         setDocuments,
         loading,
         loadDocuments,
+        pagination,
+        loadingMore,
+        loadMoreDocuments,
 
         versions,
         loadingVersions,
@@ -414,6 +417,9 @@ const DocumentsPage = () => {
                 documents={documents}
                 folders={folders}
                 loading={loading}
+                pagination={pagination}
+                loadingMore={loadingMore}
+                onLoadMore={loadMoreDocuments}
 
                 canCreateDocument={canCreateDocument}
                 canManageFolder={canManageFolder}

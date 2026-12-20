@@ -14,6 +14,7 @@ export const getDocumentsController = async (req, res) => {
     try {
         const projectId = Number(req.params.projectId);
         const userId = req.user.userId;
+        const { page = 1, limit = 10 } = req.query;
 
         console.log("========== GET DOCUMENTS ==========");
         console.log("Project ID:", projectId);
@@ -21,7 +22,8 @@ export const getDocumentsController = async (req, res) => {
 
         const documents = await getDocuments(
             projectId,
-            userId
+            userId,
+            { page, limit }
         );
 
         console.log("Documents:", documents);
