@@ -29,6 +29,37 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const demoAccounts = [
+        {
+            role: "owner",
+            email: "owner@demo.example.com",
+            password: "Demo@123",
+        },
+        {
+            role: "admin",
+            email: "admin@demo.example.com",
+            password: "Demo@123",
+        },
+        {
+            role: "member",
+            email: "bao@demo.example.com",
+            password: "Demo@123",
+        },
+        {
+            role: "member",
+            email: "lan@demo.example.com",
+            password: "Demo@123",
+        },
+    ];
+
+    const fillDemoAccount = (account) => {
+        setFormData({
+            email: account.email,
+            password: account.password,
+        });
+        setErrors({});
+        setServerError("");
+    };
 
     useEffect(() => {
         return listenForLanguageChange((nextLanguage) => {
@@ -177,6 +208,30 @@ const Login = () => {
                         {loading ? t.auth.login.signingIn : t.auth.login.signIn}
                     </button>
                 </form>
+
+                <div className="mt-5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 p-4">
+                    <div className="mb-3">
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t.auth.login.demoAccounts}</p>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t.auth.login.demoAccountsDescription}</p>
+                    </div>
+                    <div className="space-y-2">
+                        {demoAccounts.map((account) => (
+                            <button
+                                key={account.email}
+                                type="button"
+                                onClick={() => fillDemoAccount(account)}
+                                className="flex w-full items-center justify-between rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-left transition hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-700 dark:hover:bg-blue-950"
+                                data-testid={`demo-account-${account.role}-${account.email.split("@")[0]}`}
+                            >
+                                <span className="min-w-0">
+                                    <span className="block text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">{t.auth.login.roles[account.role]}</span>
+                                    <span className="block truncate text-sm text-gray-700 dark:text-gray-300">{account.email}</span>
+                                </span>
+                                <span className="ml-3 shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400">{t.auth.login.useAccount}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
                 <p className="mt-5 text-center text-sm text-gray-600 dark:text-gray-400">
                     {t.auth.login.noAccount} <Link to="/register" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline">{t.auth.login.register}</Link>

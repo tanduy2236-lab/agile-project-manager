@@ -63,7 +63,15 @@ export default {
             invalidCredentials: "Incorrect email or password.",
             loginFailed: "Login failed.",
             successTitle: "Login successful",
-            successMessage: "You have successfully logged in. Going to the main page now."
+            successMessage: "You have successfully logged in. Going to the main page now.",
+            demoAccounts: "Sample and demo accounts",
+            demoAccountsDescription: "Choose an account to fill in the sign-in credentials.",
+            useAccount: "Use",
+            roles: {
+                owner: "Owner",
+                admin: "Admin",
+                member: "Member"
+            }
         },
         register: {
             title: "Create an account",

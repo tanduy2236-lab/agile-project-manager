@@ -63,7 +63,15 @@ export default {
             invalidCredentials: "Email hoặc mật khẩu không chính xác.",
             loginFailed: "Đăng nhập thất bại.",
             successTitle: "Đăng nhập thành công",
-            successMessage: "Bạn đã đăng nhập thành công. Đang chuyển đến trang chính."
+            successMessage: "Bạn đã đăng nhập thành công. Đang chuyển đến trang chính.",
+            demoAccounts: "Tài khoản mẫu và demo",
+            demoAccountsDescription: "Chọn một tài khoản để điền thông tin đăng nhập.",
+            useAccount: "Sử dụng",
+            roles: {
+                owner: "Chủ dự án",
+                admin: "Quản trị viên",
+                member: "Thành viên"
+            }
         },
         register: {
             title: "Tạo tài khoản",
