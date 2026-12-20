@@ -61,6 +61,39 @@ jobs:
 
       - name: Seed Playwright test user
         run: node server/scripts/seed-test-user.js
+      
+      - name: Verify test user credentials
+        run: |
+          node --input-type=module <<'NODE'
+          import bcrypt from 'bcrypt';
+          import { PrismaClient } from '@prisma/client';
+
+          const prisma = new PrismaClient();
+
+          try {
+            const user = await prisma.user.findUnique({
+              where: { email: process.env.TEST_EMAIL }
+            });
+
+            if (!user) {
+              throw new Error('Test user does not exist');
+            }
+
+            const valid = await bcrypt.compare(
+              process.env.TEST_PASSWORD,
+              user.passwordHash
+            );
+
+            if (!valid) {
+              throw new Error('Test password does not match database');
+            }
+
+            console.log('Test account verified successfully');
+          } finally {
+            await prisma.$disconnect();
+          }
+          NODE
+
 
       - name: Run unit tests
         run: npm test
