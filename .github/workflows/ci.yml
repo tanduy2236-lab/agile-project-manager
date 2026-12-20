@@ -63,6 +63,7 @@ jobs:
         run: node server/scripts/seed-test-user.js
       
       - name: Verify test user credentials
+        working-directory: server
         run: |
           node --input-type=module <<'NODE'
           import bcrypt from 'bcrypt';
