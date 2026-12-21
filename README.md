@@ -92,7 +92,17 @@ Prisma ORM -> PostgreSQL
 
 ### Activity Timeline
 ![Activity Timeline](screenshots/activity-timeline.png)
-## 5. Cài đặt và chạy dự án
+
+### Sơ đồ ERD
+![Sơ đồ ERD](screenshots/erd.png)
+
+## 5. Kiểm thử
+
+- [Tài liệu kiểm thử](docs/testing/TESTING.md)
+- [Thư mục testing](docs/testing/)
+- [Tổng hợp kết quả kiểm thử](docs/testing/test-results.md)
+
+## 6. Cài đặt và chạy dự án
 
 ### Yêu cầu
 - Node.js 18 trở lên
@@ -165,7 +175,7 @@ Lệnh này chạy đồng thời backend và frontend:
 - Backend: `http://localhost:3000`
 - API: `http://localhost:3000/api`
 
-## 6. Biến môi trường
+## 7. Biến môi trường
 
 | Biến | Nơi cấu hình | Mô tả |
 |---|---|---|
@@ -176,7 +186,7 @@ Lệnh này chạy đồng thời backend và frontend:
 | `CLIENT_URL` | `server/.env` | Origin được phép truy cập qua Socket.IO |
 | `VITE_API_URL` | `client/.env` | URL gốc của REST API; ví dụ `http://localhost:3000/api` |
 
-## 7. Build và chạy production
+## 8. Build và chạy production
 
 ```bash
 npm run build
@@ -185,7 +195,7 @@ npm start
 
 Backend sẽ phục vụ các file frontend đã build trong `client/dist` và lắng nghe trên cổng được cấu hình bởi `PORT`.
 
-## 8. Cơ sở dữ liệu
+## 9. Cơ sở dữ liệu
 
 Dự án sử dụng PostgreSQL với Prisma ORM. Một số thực thể chính:
 
@@ -205,6 +215,6 @@ Các tài khoản có thể được tạo riêng trong môi trường demo:
 |---|---|---|
 | Owner | `owner@example.com` | `123456` |
 | Admin | `admin@example.com` | `123456` |
-| Member | `lan@example.com` | `258369` |
+| Member | `phong@example.com` | `123456` |
 
 Link demo: https://agile-project-manager-1.onrender.com/dashboard
