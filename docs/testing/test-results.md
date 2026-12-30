@@ -11,7 +11,7 @@ Ngày thực hiện: 18/12/2026
 | Test manual không đạt | 0 |
 | Tỷ lệ test manual đạt | 100% |
 | Tổng số test Playwright | 27 |
-| Test Playwright đạt | 26 |
+| Test Playwright đạt | 27 |
 | Test Playwright không đạt | 0 |
 | Tỷ lệ Playwright đạt | 100% |
 | Trình duyệt | Chromium - Desktop Chrome |

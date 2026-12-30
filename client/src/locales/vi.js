@@ -693,7 +693,31 @@ export default {
         "Mật khẩu mới là bắt buộc.",
 
     passwordMinLength:
-        "Mật khẩu mới phải có ít nhất 6 ký tự.",
+        "Mật khẩu mới phải có ít nhất 8 ký tự.",
+
+    passwordSameAsCurrent:
+        "Mật khẩu mới phải khác mật khẩu hiện tại.",
+
+    passwordPolicy:
+        "Tối thiểu 8 ký tự, nên có chữ hoa, chữ thường, số và ký tự đặc biệt.",
+
+    passwordStrength:
+        "Độ mạnh",
+
+    passwordWeak:
+        "Yếu",
+
+    passwordMedium:
+        "Trung bình",
+
+    passwordStrong:
+        "Mạnh",
+
+    showPassword:
+        "Hiện mật khẩu",
+
+    hidePassword:
+        "Ẩn mật khẩu",
 
     passwordMismatch:
         "Mật khẩu xác nhận không khớp.",

@@ -9,6 +9,7 @@ import {
     normalizeColumnName,
 } from "../utils/column.utils.js";
 import { isTaskCompleted } from "../utils/task.utils.js";
+import { pickTaskUpdate } from "../utils/taskUpdate.utils.js";
 import * as taskDependencyRepository from "../repositories/taskDependency.repository.js";
 import { recordActivity } from "./activity.service.js";
 import { runAutomation } from "./automationEngine.service.js";
@@ -320,7 +321,7 @@ export const createTask = async (taskData, userId) => {
     return newTask;
 };
 export const updateTask = async (taskId, data, changedById) => {
-    const { version, ...updateData } = data;
+    const { version } = data;
     if (!Number.isInteger(version) || version < 0) {
         const error = new Error("Invalid version number.");
         error.status = 400;
@@ -338,7 +339,26 @@ export const updateTask = async (taskId, data, changedById) => {
         ["OWNER", "ADMIN", "MEMBER"]
     );
 
-    
+    const updateData = pickTaskUpdate(data);
+
+    // Người được giao mới phải là thành viên của dự án
+    if (updateData.assigneeId && updateData.assigneeId !== task.assigneeId) {
+        const member = await prisma.projectMember.findUnique({
+            where: {
+                projectId_userId: {
+                    projectId: task.projectId,
+                    userId: updateData.assigneeId,
+                },
+            },
+        });
+
+        if (!member) {
+            const error = new Error("Người được giao không thuộc dự án này.");
+            error.status = 400;
+            throw error;
+        }
+    }
+
     const updatedTask = await taskRepository.updateTaskIfVersion(
         taskId,
         version,
@@ -443,11 +463,11 @@ export const updateTask = async (taskId, data, changedById) => {
         });
     }
     if (
-        data.assigneeId &&
-        Number(data.assigneeId) !== task.assigneeId
+        updateData.assigneeId &&
+        Number(updateData.assigneeId) !== task.assigneeId
     ) {
         await createUserNotification(
-        Number(data.assigneeId),
+        Number(updateData.assigneeId),
         {
             vi: `Bạn được giao task "${updatedTask.title}"`,
             en: `You were assigned the task "${updatedTask.title}"`,

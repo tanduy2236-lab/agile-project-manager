@@ -1,8 +1,42 @@
 import { useEffect, useState } from "react";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 
 import { getCurrentUser } from "../api/auth.api";
 import {updateProfile,changePassword,uploadAvatar,} from "../api/user.api";
 import {getTranslations,getSavedLanguage,} from "../utils/language";
+
+const PasswordStrength = ({ password, t }) => {
+    let score = 0;
+    if (password.length >= 8) score += 1;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
+    if (/\d/.test(password)) score += 1;
+    if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+    const level = score <= 1
+        ? { label: t.passwordWeak, color: "bg-red-500", width: "25%" }
+        : score <= 3
+            ? { label: t.passwordMedium, color: "bg-amber-500", width: "66%" }
+            : { label: t.passwordStrong, color: "bg-green-500", width: "100%" };
+
+    return (
+        <div className="mt-2" data-testid="password-strength">
+            <div className="mb-1 flex items-center justify-between text-xs">
+                <span className="text-slate-500 dark:text-slate-400">
+                    {t.passwordStrength}
+                </span>
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                    {level.label}
+                </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div
+                    className={`h-full rounded-full transition-all ${level.color}`}
+                    style={{ width: level.width }}
+                />
+            </div>
+        </div>
+    );
+};
 
 const ProfilePage = () => {
     const language = getSavedLanguage();
@@ -16,6 +50,11 @@ const ProfilePage = () => {
         currentPassword: "",
         newPassword: "",
         confirmPassword: "",
+    });
+    const [passwordVisibility, setPasswordVisibility] = useState({
+        currentPassword: false,
+        newPassword: false,
+        confirmPassword: false,
     });
     const [loading, setLoading] = useState(true);
 
@@ -286,11 +325,20 @@ const ProfilePage = () => {
                 return;
             }
             if (
-                passwordData.newPassword.length < 6
+                passwordData.newPassword.length < 8
             ) {
                 setPasswordError(
                     t.profile
                         .passwordMinLength
+                );
+                return;
+            }
+            if (
+                passwordData.newPassword ===
+                passwordData.currentPassword
+            ) {
+                setPasswordError(
+                    t.profile.passwordSameAsCurrent
                 );
                 return;
             }
@@ -314,6 +362,11 @@ const ProfilePage = () => {
                     currentPassword: "",
                     newPassword: "",
                     confirmPassword: "",
+                });
+                setPasswordVisibility({
+                    currentPassword: false,
+                    newPassword: false,
+                    confirmPassword: false,
                 });
                 setPasswordMessage(
                     t.profile
@@ -510,30 +563,42 @@ const ProfilePage = () => {
                 <form onSubmit={handlePasswordSubmit}
                     className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
                 >
-                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                        {t.profile.changePassword}
-                    </h2>
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                            <LockKeyhole className="h-5 w-5" />
+                        </div>
+                        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                            {t.profile.changePassword}
+                        </h2>
+                    </div>
                     <div className="mt-6 space-y-5">
                         <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 {t.profile.currentPassword}
                             </label>
-                            <input
-                                type="password"
-                                value={
-                                    passwordData
-                                        .currentPassword
-                                }
-                                onChange={(e) =>
-                                    setPasswordData({
-                                        ...passwordData,
-                                        currentPassword:
-                                            e.target
-                                                .value,
-                                    })
-                                }
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                            />
+                            <div className="relative">
+                                <input
+                                    data-testid="profile-current-password"
+                                    type={passwordVisibility.currentPassword ? "text" : "password"}
+                                    value={passwordData.currentPassword}
+                                    autoComplete="current-password"
+                                    onChange={(e) =>
+                                        setPasswordData({
+                                            ...passwordData,
+                                            currentPassword: e.target.value,
+                                        })
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 pr-12 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label={passwordVisibility.currentPassword ? t.profile.hidePassword : t.profile.showPassword}
+                                    onClick={() => setPasswordVisibility((prev) => ({ ...prev, currentPassword: !prev.currentPassword }))}
+                                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                                >
+                                    {passwordVisibility.currentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -542,46 +607,68 @@ const ProfilePage = () => {
                                         .newPassword
                                 }
                             </label>
-                            <input
-                                type="password"
-                                value={
-                                    passwordData
-                                        .newPassword
-                                }
-                                onChange={(e) =>
-                                    setPasswordData({
-                                        ...passwordData,
-
-                                        newPassword:
-                                            e.target
-                                                .value,
-                                    })
-                                }
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                            />
+                            <div className="relative">
+                                <input
+                                    data-testid="profile-new-password"
+                                    type={passwordVisibility.newPassword ? "text" : "password"}
+                                    value={passwordData.newPassword}
+                                    autoComplete="new-password"
+                                    onChange={(e) =>
+                                        setPasswordData({
+                                            ...passwordData,
+                                            newPassword: e.target.value,
+                                        })
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 pr-12 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label={passwordVisibility.newPassword ? t.profile.hidePassword : t.profile.showPassword}
+                                    onClick={() => setPasswordVisibility((prev) => ({ ...prev, newPassword: !prev.newPassword }))}
+                                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                                >
+                                    {passwordVisibility.newPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                            </div>
+                            {passwordData.newPassword && (
+                                <PasswordStrength password={passwordData.newPassword} t={t.profile} />
+                            )}
+                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                                {t.profile.passwordPolicy}
+                            </p>
                         </div>
                         <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 {t.profile.confirmPassword}
                             </label>
-                            <input
-                                type="password"
-                                value={passwordData.confirmPassword}
-                                onChange={(e) =>
-                                    setPasswordData({
-                                        ...passwordData,
-
-                                        confirmPassword:
-                                            e.target
-                                                .value,
-                                    })
-                                }
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                            />
+                            <div className="relative">
+                                <input
+                                    data-testid="profile-confirm-password"
+                                    type={passwordVisibility.confirmPassword ? "text" : "password"}
+                                    value={passwordData.confirmPassword}
+                                    autoComplete="new-password"
+                                    onChange={(e) =>
+                                        setPasswordData({
+                                            ...passwordData,
+                                            confirmPassword: e.target.value,
+                                        })
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 pr-12 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label={passwordVisibility.confirmPassword ? t.profile.hidePassword : t.profile.showPassword}
+                                    onClick={() => setPasswordVisibility((prev) => ({ ...prev, confirmPassword: !prev.confirmPassword }))}
+                                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                                >
+                                    {passwordVisibility.confirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                            </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
                             <button
                                 type="submit"
+                                data-testid="profile-change-password"
                                 disabled={
                                     passwordLoading
                                 }

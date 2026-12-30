@@ -720,7 +720,31 @@ export default {
         "New password is required.",
 
     passwordMinLength:
-        "New password must be at least 6 characters.",
+        "New password must be at least 8 characters.",
+
+    passwordSameAsCurrent:
+        "New password must be different from the current password.",
+
+    passwordPolicy:
+        "Use at least 8 characters with uppercase, lowercase, numbers, and symbols.",
+
+    passwordStrength:
+        "Strength",
+
+    passwordWeak:
+        "Weak",
+
+    passwordMedium:
+        "Medium",
+
+    passwordStrong:
+        "Strong",
+
+    showPassword:
+        "Show password",
+
+    hidePassword:
+        "Hide password",
 
     passwordMismatch:
         "Passwords do not match.",

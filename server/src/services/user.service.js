@@ -41,6 +41,14 @@ export const changePassword = async (
         throw new Error("User not found.");
     }
 
+    if (!currentPassword) {
+        throw new Error("Current password is required.");
+    }
+
+    if (!newPassword) {
+        throw new Error("New password is required.");
+    }
+
     const isMatch = await bcrypt.compare(
         currentPassword,
         user.passwordHash
@@ -50,9 +58,20 @@ export const changePassword = async (
         throw new Error("Current password is incorrect.");
     }
 
-    if (newPassword.length < 6) {
+    const isSamePassword = await bcrypt.compare(
+        newPassword,
+        user.passwordHash
+    );
+
+    if (isSamePassword) {
         throw new Error(
-            "New password must be at least 6 characters."
+            "New password must be different from the current password."
+        );
+    }
+
+    if (newPassword.length < 8) {
+        throw new Error(
+            "New password must be at least 8 characters."
         );
     }
 
