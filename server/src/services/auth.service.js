@@ -35,7 +35,6 @@ export const login = async (data) => {
     const user = await authRepository.findUserByEmail(email);
 
     console.log("[LOGIN DEBUG]", {
-        email,
         userFound: Boolean(user),
     });
 

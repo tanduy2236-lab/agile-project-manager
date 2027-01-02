@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import {getProjectActivities,} from "../services/activity.service.js";
 
 export const getProjectActivitiesController = async (req, res) => {
@@ -35,14 +36,14 @@ export const getProjectActivitiesController = async (req, res) => {
         console.error("Get project activities error:", error);
 
         if (error.message === "Dự án không tồn tại") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
         if (error.message === "Bạn không có quyền truy cập dự án") {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 

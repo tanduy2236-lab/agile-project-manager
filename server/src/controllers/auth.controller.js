@@ -1,22 +1,25 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as authService from "../services/auth.service.js";
 export const register = async (req, res) => {
     try {
         const result = await authService.register(req.body);
         res.status(201).json(result);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        res.status(errorStatus(error, 400)).json({ error: publicMessage(error) });
     }
 };
 
 export const login = async (req, res) => {
     try {
-        console.log("[LOGIN REQUEST]", {
-            email: req.body?.email,
-            passwordReceived: Boolean(req.body?.password),
-            passwordLength: req.body?.password?.length,
-        });
-
         const result = await authService.login(req.body);
+        const cookieOptions = {
+            httpOnly: true,
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production",
+            path: "/",
+        };
+
+        res.cookie("accessToken", result.accessToken, cookieOptions);
         return res.status(200).json(result);
     } catch (error) {
         console.error("Login error:", error);
@@ -41,15 +44,20 @@ export const me = async (req, res) => {
         const result = await authService.me(req.user);
         res.status(200).json(result);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        res.status(errorStatus(error, 400)).json({ error: publicMessage(error) });
     }
 };
 export const logout = async (req, res) => {
     try {
         await authService.logout(req.user);
+        res.clearCookie("accessToken", {
+            path: "/",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production",
+        });
         res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        res.status(errorStatus(error, 400)).json({ error: publicMessage(error) });
     }
 };
 

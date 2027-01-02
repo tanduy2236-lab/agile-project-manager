@@ -1,11 +1,12 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 
 import * as automationService from "../services/automation.service.js";
 
 const handleError = (res, error) => {
     console.error("Automation API Error:", error);
 
-    return res.status(error.status || 500).json({
-        error: error.message || "Internal server error.",
+    return res.status(errorStatus(error, 500)).json({
+        error: publicMessage(error) || "Internal server error.",
     });
 };
 

@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import {
     getFolders,
     createFolder,
@@ -26,8 +27,8 @@ export const getFoldersController = async (req, res) => {
             error.message ===
             "You do not have permission to perform this action."
         ) {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -62,8 +63,8 @@ export const createFolderController = async (req, res) => {
             error.message ===
             "You do not have permission to perform this action."
         ) {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -71,8 +72,8 @@ export const createFolderController = async (req, res) => {
             error.message ===
             "Folder name is required."
         ) {
-            return res.status(400).json({
-                message: error.message,
+            return res.status(errorStatus(error, 400)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -104,8 +105,8 @@ export const updateFolderController = async (req, res) => {
         );
 
         if (error.message === "Folder not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -113,8 +114,8 @@ export const updateFolderController = async (req, res) => {
             error.message ===
             "You do not have permission to perform this action."
         ) {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -122,8 +123,8 @@ export const updateFolderController = async (req, res) => {
             error.message ===
             "Folder name is required."
         ) {
-            return res.status(400).json({
-                message: error.message,
+            return res.status(errorStatus(error, 400)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -154,8 +155,8 @@ export const deleteFolderController = async (req, res) => {
         );
 
         if (error.message === "Folder not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -163,8 +164,8 @@ export const deleteFolderController = async (req, res) => {
             error.message ===
             "You do not have permission to perform this action."
         ) {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 

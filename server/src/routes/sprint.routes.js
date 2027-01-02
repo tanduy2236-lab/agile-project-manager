@@ -1,3 +1,5 @@
+import { validateBody } from "../utils/validate.js";
+import { createSprintSchema, updateSprintSchema } from "../validators/schemas.js";
 import express from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import sprintController from "../controllers/sprint.controller.js";
@@ -31,10 +33,12 @@ router.patch(
 router.post(
     "/projects/:projectId/sprints",
     requireProjectRole("OWNER", "ADMIN"),
+    validateBody(createSprintSchema),
     sprintController.createSprint
 );
 router.put(
     "/sprints/:id",
+    validateBody(updateSprintSchema),
     sprintController.updateSprint
 );
 router.get(

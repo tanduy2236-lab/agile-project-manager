@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 
 import * as taskDependencyService from "../services/taskDependency.service.js";
 
@@ -16,9 +17,9 @@ export const getTaskDependencies = async (req, res) => {
             ...result,
         });
     } catch (error) {
-        return res.status(error.status || 500).json({
+        return res.status(errorStatus(error, 500)).json({
             success: false,
-            message: error.message,
+            message: publicMessage(error),
         });
     }
 };
@@ -41,9 +42,9 @@ export const createTaskDependency = async (req, res) => {
             ...result,
         });
     } catch (error) {
-        return res.status(error.status || 500).json({
+        return res.status(errorStatus(error, 500)).json({
             success: false,
-            message: error.message,
+            message: publicMessage(error),
         });
     }
 };
@@ -65,9 +66,9 @@ export const deleteTaskDependency = async (req, res) => {
             ...result,
         });
     } catch (error) {
-        return res.status(error.status || 500).json({
+        return res.status(errorStatus(error, 500)).json({
             success: false,
-            message: error.message,
+            message: publicMessage(error),
         });
     }
 };

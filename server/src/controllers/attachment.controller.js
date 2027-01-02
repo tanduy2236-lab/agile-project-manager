@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -27,8 +28,8 @@ export const getAttachments = async (req, res) => {
     } catch (error) {
         console.error(error);
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to load attachments",
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to load attachments",
         });
     }
 };
@@ -74,9 +75,9 @@ export const uploadAttachment = async (req, res) => {
         console.error("Code:", error.code);
         console.error("Meta:", error.meta);
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to upload attachment",
-            error: error.message,
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to upload attachment",
+            error: publicMessage(error),
             code: error.code,
         });
     }
@@ -116,8 +117,8 @@ export const deleteAttachment = async (req, res) => {
     } catch (error) {
         console.error(error);
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to delete attachment",
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to delete attachment",
         });
     }
 };
@@ -158,8 +159,8 @@ export const downloadAttachment = async (req, res) => {
     } catch (error) {
         console.error("Download attachment error:", error);
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to download attachment",
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to download attachment",
         });
     }
 };

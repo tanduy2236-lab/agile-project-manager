@@ -1,3 +1,5 @@
+import { validateBody } from "../utils/validate.js";
+import { commentSchema } from "../validators/schemas.js";
 import express from "express";
 
 import {
@@ -23,12 +25,14 @@ router.post(
     "/tasks/:taskId/comments",
     authenticate,
     requireTaskProjectRole("OWNER", "ADMIN", "MEMBER"),
+    validateBody(commentSchema),
     createTaskComment
 );
 
 router.put(
     "/comments/:id",
     authenticate,
+    validateBody(commentSchema),
     updateTaskComment
 );
 

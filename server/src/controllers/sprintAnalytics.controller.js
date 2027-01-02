@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as sprintAnalyticsService from "../services/sprintAnalytics.service.js";
 
 export const getSprintAnalytics = async (req, res) => {
@@ -29,8 +30,8 @@ export const getSprintAnalytics = async (req, res) => {
     } catch (error) {
         console.error("Error getting sprint analytics:", error);
 
-        return res.status(error.status || 400).json({
-            error: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            error: publicMessage(error),
         });
     }
 };

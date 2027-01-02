@@ -175,31 +175,36 @@ const completeSprint = async (sprintId) => {
         throw new Error("Done column not found");
     }
 
-    const incompleteTasks = await prisma.task.findMany({
-        where: {
-            sprintId: id,
-            columnId: {
-                not: doneColumn.id,
+    return await prisma.$transaction(async (tx) => {
+        await tx.task.updateMany({
+            where: {
+                sprintId: id,
+                OR: [
+                    {
+                        columnId: null,
+                    },
+                    {
+                        columnId: {
+                            not: doneColumn.id,
+                        },
+                    },
+                ],
             },
-        },
-        select: {
-            id: true,
-        },
-    });
+            data: {
+                sprintId: null,
+                columnId: backlogColumn.id,
+                status: "BACKLOG",
+            },
+        });
 
-    if (incompleteTasks.length > 0) {
-        throw new Error(
-            "Cannot complete sprint because it still has unfinished tasks."
-        );
-    }
-
-    return await prisma.sprint.update({
-        where: {
-            id,
-        },
-        data: {
-            status: "Completed",
-        },
+        return await tx.sprint.update({
+            where: {
+                id,
+            },
+            data: {
+                status: "Completed",
+            },
+        });
     });
 };
 const createSprint = async (data) => {

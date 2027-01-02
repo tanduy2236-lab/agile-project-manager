@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import {
     getDocuments,
     getDocumentById,
@@ -34,8 +35,8 @@ export const getDocumentsController = async (req, res) => {
         );
         console.error(error);
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to load documents",
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to load documents",
         });
     }
 };
@@ -56,13 +57,13 @@ export const getDocumentController = async (req, res) => {
         );
 
         if (error.message === "Document not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
-        res.status(error.status || 500).json({
-            message: error.message || "Failed to load document",
+        res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error) || "Failed to load document",
         });
     }
 };
@@ -136,8 +137,8 @@ export const updateDocumentController = async (req, res) => {
         );
 
         if (error.message === "Document not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -192,8 +193,8 @@ export const createDocumentVersionController = async (req,res) => {
         console.error(error);
 
         if (error.message === "Document not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -226,8 +227,8 @@ export const getDocumentVersionsController = async (req,res) => {
         );
 
         if (error.message === "Document not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -261,8 +262,8 @@ export const deleteDocumentController = async (req,res) => {
         );
 
         if (error.message === "Document not found.") {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -351,8 +352,8 @@ export const moveDocumentController = async (req, res) => {
             error.message ===
             "Document not found."
         ) {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -360,8 +361,8 @@ export const moveDocumentController = async (req, res) => {
             error.message ===
             "Folder not found."
         ) {
-            return res.status(404).json({
-                message: error.message,
+            return res.status(errorStatus(error, 404)).json({
+                message: publicMessage(error),
             });
         }
 
@@ -371,8 +372,8 @@ export const moveDocumentController = async (req, res) => {
             error.message ===
                 "Folder does not belong to this project."
         ) {
-            return res.status(403).json({
-                message: error.message,
+            return res.status(errorStatus(error, 403)).json({
+                message: publicMessage(error),
             });
         }
 

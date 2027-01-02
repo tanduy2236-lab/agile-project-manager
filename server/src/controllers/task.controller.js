@@ -1,10 +1,11 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as taskService from "../services/task.service.js";
 import { getIO } from "../socket.js";
 const handleError = (res, error, defaultStatus = 400) => {
     console.error(error);
 
-    return res.status(error.status || defaultStatus).json({
-        message: error.message,
+    return res.status(errorStatus(error, defaultStatus)).json({
+        message: publicMessage(error),
         code: error.code || undefined,
     });
 };

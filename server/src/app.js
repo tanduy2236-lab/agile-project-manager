@@ -20,17 +20,23 @@ import documentFolderRoutes from "./routes/documentFolder.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
 import activityRoutes from "./routes/activity.route.js";
 import automationRouter from "./routes/automation.routes.js";
+import { authenticate } from "./middlewares/auth.middleware.js";
+import { apiNotFound, errorHandler } from "./middlewares/error.middleware.js";
 const app = express();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 
-app.use(cors());
+app.use(cors({
+    origin: true,
+    credentials: true,
+}));
 app.use(express.json());
 
 app.use(
     "/uploads",
+    authenticate,
     express.static(
         path.join(__dirname, "../uploads"),
         {
@@ -83,6 +89,8 @@ app.use("/api", documentFolderRoutes);
 
 app.use("/api/settings", settingsRoutes);
 app.use("/api", automationRouter);
+app.use("/api", apiNotFound);
+
 const clientDistPath = path.join(
     __dirname,
     "../../client/dist"
@@ -104,5 +112,7 @@ app.get("/{*splat}", (req, res, next) => {
         )
     );
 });
+
+app.use(errorHandler);
 
 export default app;

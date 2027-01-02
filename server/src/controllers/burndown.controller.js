@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as burndownService from "../services/burndown.service.js";
 
 export const getSprintBurndown = async (req, res) => {
@@ -14,8 +15,8 @@ export const getSprintBurndown = async (req, res) => {
     } catch (error) {
         console.error("Burndown error:", error);
 
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };

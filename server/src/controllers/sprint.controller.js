@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import sprintService from "../services/sprint.service.js";
 const getSprintsByProject = async (req, res) => {
     try {
@@ -19,8 +20,8 @@ const getSprintsByProject = async (req, res) => {
     } catch (error) {
         console.error("Error fetching sprints:", error);
 
-        return res.status(error.status || 403).json({
-            message: error.message,
+        return res.status(errorStatus(error, 403)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -44,8 +45,8 @@ const getSprintById = async (req, res) => {
     } catch (error) {
         console.error("Error fetching sprint:", error);
 
-        return res.status(error.status || 403).json({
-            message: error.message,
+        return res.status(errorStatus(error, 403)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -69,8 +70,8 @@ const startSprint = async (req, res) => {
     } catch (error) {
         console.error("Error starting sprint:", error);
 
-        return res.status(error.status || 403).json({
-            message: error.message,
+        return res.status(errorStatus(error, 403)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -96,8 +97,8 @@ const completeSprint = async (req, res) => {
             error
         );
 
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -122,8 +123,8 @@ const createSprint = async (req, res) => {
     }catch(error){
         console.error("Error creating sprint:", error);
 
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -145,8 +146,8 @@ const updateSprint = async (req, res) => {
     }catch(error){
         console.error("Error updating sprint:", error);
 
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -171,8 +172,8 @@ const deleteSprint = async (req, res) => {
     } catch (error) {
         console.error("Error deleting sprint:", error);
 
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };

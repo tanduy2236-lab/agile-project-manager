@@ -3,22 +3,37 @@ import jwt from "jsonwebtoken";
 
 export const authenticate = (req, res, next) => {
     const authHeader = req.headers.authorization;
+    let token;
 
-    if (!authHeader) {
+    if (authHeader) {
+        if (!authHeader.startsWith("Bearer ")) {
+            return res.status(401).json({
+                code: "INVALID_TOKEN_FORMAT",
+                error: "Invalid authorization header format"
+            });
+        }
+
+        token = authHeader.split(" ")[1];
+    } else {
+        const cookieHeader = req.headers.cookie;
+        const accessTokenCookie = cookieHeader
+            ?.split(";")
+            .map((cookie) => cookie.trim())
+            .find((cookie) => cookie.startsWith("accessToken="));
+
+        if (accessTokenCookie) {
+            token = decodeURIComponent(
+                accessTokenCookie.slice("accessToken=".length)
+            );
+        }
+    }
+
+    if (!token) {
         return res.status(401).json({
             code: "TOKEN_MISSING",
-            error: "Authorization header missing"
+            error: "Authorization token missing"
         });
     }
-
-    if (!authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-            code: "INVALID_TOKEN_FORMAT",
-            error: "Invalid authorization header format"
-        });
-    }
-
-    const token = authHeader.split(" ")[1];
 
     try {
         const decoded = jwt.verify(

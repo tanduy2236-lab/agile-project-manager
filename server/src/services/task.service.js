@@ -273,6 +273,23 @@ export const createTask = async (taskData, userId) => {
     console.log("Project ID:", projectId);
     console.log("Active Sprint:", activeSprint);
 
+    if (assigneeId) {
+        const member = await prisma.projectMember.findUnique({
+            where: {
+                projectId_userId: {
+                    projectId: Number(projectId),
+                    userId: Number(assigneeId),
+                },
+            },
+        });
+
+        if (!member) {
+            const error = new Error("Người được giao không thuộc dự án này.");
+            error.status = 400;
+            throw error;
+        }
+    }
+
     const newTask = await taskRepository.createTask({
         projectId: Number(projectId),
         columnId: Number(columnId),

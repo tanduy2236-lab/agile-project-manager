@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as backlogService from "../services/backlog.service.js";
 
 export const getBacklog = async (req, res) => {
@@ -13,8 +14,8 @@ export const getBacklog = async (req, res) => {
     } catch (error) {
         console.error("Get backlog error:", error);
 
-        res.status(403).json({
-            message: error.message,
+        res.status(errorStatus(error, 403)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -42,8 +43,8 @@ export const createBacklog = async (req, res) => {
     } catch (error) {
         console.error("Create backlog error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -62,8 +63,8 @@ export const updateBacklog = async (req, res) => {
     } catch (error) {
         console.error("Update backlog error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -83,8 +84,8 @@ export const deleteBacklog = async (req, res) => {
     } catch (error) {
         console.error("Delete backlog error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -104,8 +105,8 @@ export const moveBacklogItem = async (req, res) => {
     } catch (error) {
         console.error("Move backlog error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -125,8 +126,8 @@ export const addToSprint = async (req, res) => {
     } catch (error) {
         console.error("Add to sprint error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -144,8 +145,8 @@ export const removeFromSprint = async (req, res) => {
     } catch (error) {
         console.error("Remove from sprint error:", error);
 
-        res.status(error.status || 400).json({
-            message: error.message,
+        res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };

@@ -1,3 +1,5 @@
+import { validateBody } from "../utils/validate.js";
+import { addMemberSchema, memberRoleSchema } from "../validators/schemas.js";
 import express from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import {
@@ -23,12 +25,14 @@ router.post(
     "/projects/:projectId/members",
     authenticate,
     requireProjectEditable("OWNER", "ADMIN"),
+    validateBody(addMemberSchema),
     addMember
 );
 router.put(
     "/projects/:projectId/members/:userId",
     authenticate,
     requireProjectEditable("OWNER"),
+    validateBody(memberRoleSchema),
     updateMemberRole
 );
 router.delete(

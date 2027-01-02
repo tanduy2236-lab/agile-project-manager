@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as userService from "../services/user.service.js";
 
 export const  updateProfile = async (req, res) => {
@@ -13,8 +14,8 @@ export const  updateProfile = async (req, res) => {
     }catch(error){
         console.error("Error updating profile:", error);
 
-        return res.status(400).json({
-            error: error.message
+        return res.status(errorStatus(error, 400)).json({
+            error: publicMessage(error)
         });
     }
 }
@@ -37,8 +38,8 @@ export const changePassword = async (req, res) => {
     }catch(error){
          console.error("Error changing password:", error);
 
-        return res.status(400).json({
-            error: error.message
+        return res.status(errorStatus(error, 400)).json({
+            error: publicMessage(error)
         });
     }
 };

@@ -218,3 +218,14 @@ Các tài khoản có thể được tạo riêng trong môi trường demo:
 | Member | `phong@example.com` | `123456` |
 
 Link demo: https://agile-project-manager-1.onrender.com/dashboard
+
+### Đo hiệu năng truy vấn
+
+File [do_hieu_nang.sql](./do_hieu_nang.sql) benchmark truy vấn Scrum Board trước/sau khi có index trên bảng tạm `bench_tasks`, tính trung vị 7 lần chạy và dùng `EXPLAIN (ANALYZE, FORMAT JSON)` để lấy thời gian thực thi và kế hoạch truy vấn.
+
+Kết quả đo trên PostgreSQL (100.000 task, 7 lần chạy mỗi trạng thái):
+
+| Trạng thái | Trung vị (ms) | Nhanh nhất (ms) | Chậm nhất (ms) | Kế hoạch |
+|---|---:|---:|---:|---|
+| 1. Không index | 31.431 | 28.860 | 32.216 | Sort > Seq Scan |
+| 2. Có index | 0.587 | 0.515 | 0.765 | Sort > Bitmap Heap Scan |

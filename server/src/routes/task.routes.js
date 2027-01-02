@@ -1,3 +1,5 @@
+import { validateBody } from "../utils/validate.js";
+import { createTaskSchema, updateTaskSchema, moveTaskSchema, dependencySchema } from "../validators/schemas.js";
 import express from "express";
 import {
     getBoard,
@@ -49,18 +51,21 @@ router.delete(
 router.post(
     "/tasks",
     authenticate,
+    validateBody(createTaskSchema),
     createTask
 );
 
 router.put(
     "/tasks/:id",
     authenticate,
+    validateBody(updateTaskSchema),
     updateTask
 );
 
 router.patch(
     "/tasks/:id/move",
     authenticate,
+    validateBody(moveTaskSchema),
     moveTask
 );
 
@@ -78,6 +83,7 @@ router.get(
 router.post(
     "/tasks/:id/dependencies",
     authenticate,
+    validateBody(dependencySchema),
     createTaskDependency
 );
 

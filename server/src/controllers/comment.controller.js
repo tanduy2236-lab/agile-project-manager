@@ -1,3 +1,4 @@
+import { errorStatus, publicMessage } from "../utils/errors.js";
 import * as commentService from "../services/comment.service.js";
 
 export const getTaskComments = async (req, res) => {
@@ -15,8 +16,8 @@ export const getTaskComments = async (req, res) => {
 
         return res.status(200).json(result);
     } catch (error) {
-        return res.status(error.status || 500).json({
-            message: error.message,
+        return res.status(errorStatus(error, 500)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -34,8 +35,8 @@ export const createTaskComment = async (req, res) => {
 
         return res.status(201).json(comment);
     }catch(error){
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -53,8 +54,8 @@ export const updateTaskComment = async (req, res) => {
 
         return res.status(200).json(comment);
     } catch (error) {
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };
@@ -70,8 +71,8 @@ export const deleteTaskComment = async (req, res) => {
 
         return res.status(200).json(result);
     }catch(error){
-        return res.status(error.status || 400).json({
-            message: error.message,
+        return res.status(errorStatus(error, 400)).json({
+            message: publicMessage(error),
         });
     }
 };

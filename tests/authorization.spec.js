@@ -401,11 +401,21 @@ test.describe("Phân quyền và dữ liệu Project", () => {
                 `${API}/sprints/${sprint.id}/complete`,
                 { headers: { Authorization: `Bearer ${owner.accessToken}` } },
             );
-            expect(completeResponse.status()).toBe(400);
+            expect(completeResponse.status()).toBe(200);
             const body = await completeResponse.json();
-            expect(body).toEqual({
-                message: "Cannot complete sprint because it still has unfinished tasks.",
-            });
+            expect(body.status).toBe("Completed");
+
+            const backlogResponse = await request.get(
+                `${API}/projects/${project.id}/backlog`,
+                { headers: { Authorization: `Bearer ${owner.accessToken}` } },
+            );
+            expect(backlogResponse.status()).toBe(200);
+            const backlog = await backlogResponse.json();
+            const returnedTask = backlog.find(
+                (task) => task.id === story.id,
+            );
+            expect(returnedTask).toBeDefined();
+            expect(returnedTask.sprintId).toBeNull();
             await attachApiEvidence(
                 page,
                 testInfo,

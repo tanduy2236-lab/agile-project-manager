@@ -69,7 +69,7 @@ npx playwright test
 | ATC18 | Cập nhật Task đồng thời cùng phiên bản dữ liệu | Đạt | [evidence/tc18.png](../../evidence/tc18.png) |
 | ATC19 | Thêm User Story vào Sprint thuộc Project khác | Đạt | [evidence/tc19.png](../../evidence/tc19.png) |
 | ATC20 | Truy cập API sau khi mất quyền thành viên Project | Đạt | [evidence/tc20.png](../../evidence/tc20.png) |
-| ATC21 | Tạo Task với Column thuộc Project khác | Đạt | [evidence/tc21-screenshot.png](../../evidence/tc21-screenshot.png) |
+| ATC21 | Tạo Task với Column thuộc Project khác | Đạt | [evidence/tc21.png](../../evidence/tc21-screenshot.png) |
 | ATC22 | Truy cập một URL không tồn tại | Đạt | [evidence/tc22.png](../../evidence/tc22.png) |
 | ATC23 | Ngắt kết nối Internet khi gọi API | Đạt | [evidence/tc23.png](../../evidence/tc23.png) |
 | ATC24 | Khôi phục Internet sau khi mất kết nối | Đạt | [evidence/tc24.png](../../evidence/tc24.png) |
